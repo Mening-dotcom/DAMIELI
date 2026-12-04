@@ -7,8 +7,13 @@ import { fetchJobicyJobs } from './jobicy'
 import { fetchHimalayasJobs } from './himalayas'
 import { fetchGetOnBoardJobs, fetchGetOnBoardCategoryJobs } from './getonbrd'
 import { fetchTheMuseJobs } from './themuse'
+import { fetchAtsJobs } from './ats' // direct company hiring systems — no key
+import { fetchAmazonJobsCR } from './amazonjobs' // amazon.jobs Costa Rica — no key
 import { fetchJSearchJobs } from './jsearch' // key-gated
 import { fetchAdzunaJobs } from './adzuna' // key-gated
+import { fetchGoogleJobs } from './serpapi' // key-gated (SERPAPI_KEY)
+import { fetchJoobleJobs } from './jooble' // key-gated (JOOBLE_KEY)
+import { fetchCareerjetJobs } from './careerjet' // key-gated (CAREERJET_AFFID)
 import { inferEligibility, isBlockedUrl } from './util'
 import { expandRoleTerms } from './synonyms'
 import { upsertJobPool, getPoolJobs } from '@/lib/db'
@@ -17,7 +22,7 @@ import { upsertJobPool, getPoolJobs } from '@/lib/db'
 // when "onsite", so they bypass the remote-only modality filter.
 const LATAM_SOURCES = new Set(['getonbrd', 'mentorhood'])
 
-export type AggregateFilters = { locationType?: string; seniority?: string; roles?: string[] }
+export type AggregateFilters = { locationType?: string; seniority?: string; roles?: string[]; deep?: boolean }
 
 const PER_SOURCE_TIMEOUT_MS = 9000
 const MAX_RESULTS = 800
@@ -63,6 +68,13 @@ export async function aggregateJobs(filters: AggregateFilters): Promise<{ jobs: 
     // Dedicated Costa-Rica sweep on the LATAM board, independent of role terms,
     // so local-friendly roles are never missed just because of the role list.
     { name: 'getonbrd:costa-rica', run: () => fetchGetOnBoardJobs({ query: 'costa rica', perPage: 50, pages: 2 }) },
+    // Direct company ATS feeds (Greenhouse/Lever). Tier 1 (LATAM-friendly) on
+    // every refresh; deep=true (daily harvest) also sweeps 32 of the world's
+    // top companies (Anthropic, Stripe, Databricks, Spotify, Airbnb…) for
+    // remote/LATAM-applyable postings into the pool.
+    { name: 'ats', run: () => fetchAtsJobs(!!filters.deep) },
+    // Amazon's own job board, filtered to Costa Rica — direct employer source.
+    { name: 'amazon', run: () => fetchAmazonJobsCR() },
   ]
   // Query-driven sources: the user's few seed terms expand into whole job-title
   // FAMILIES (EN + ES) — "help desk" also searches "service desk", "desktop
@@ -79,6 +91,22 @@ export async function aggregateJobs(filters: AggregateFilters): Promise<{ jobs: 
     const top = roleTerms.slice(0, 3).join(' OR ')
     tasks.push({ name: 'jsearch', run: () => fetchJSearchJobs({ query: top, remote, seniority }) })
     tasks.push({ name: 'jsearch:latam', run: () => fetchJSearchJobs({ query: `(${top}) costa rica OR latin america`, remote: true, seniority }) })
+  }
+  // Google Jobs via SerpAPI (free 100/mo) — exactly two quota-friendly queries.
+  if (process.env.SERPAPI_KEY) {
+    const top = roleTerms.slice(0, 3).join(' OR ')
+    tasks.push({ name: 'google-jobs', run: () => fetchGoogleJobs({ query: `${top} remote` }) })
+    tasks.push({ name: 'google-jobs:cr', run: () => fetchGoogleJobs({ query: `${top} costa rica` }) })
+  }
+  // Jooble (free key) — reaches local Costa-Rica boards server-side.
+  if (process.env.JOOBLE_KEY) {
+    const top = roleTerms.slice(0, 3).join(' ')
+    tasks.push({ name: 'jooble:cr', run: () => fetchJoobleJobs({ keywords: top, location: 'Costa Rica' }) })
+    tasks.push({ name: 'jooble:remote', run: () => fetchJoobleJobs({ keywords: top + ' remote', location: '' }) })
+  }
+  // Careerjet (free affid) — Costa Rica locale.
+  if (process.env.CAREERJET_AFFID) {
+    tasks.push({ name: 'careerjet', run: () => fetchCareerjetJobs({ keywords: roleTerms.slice(0, 3).join(' ') }) })
   }
   if (process.env.ADZUNA_APP_ID && process.env.ADZUNA_APP_KEY) {
     for (let t = 0; t < Math.min(roleTerms.length, 3); t++) {

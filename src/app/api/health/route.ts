@@ -18,7 +18,7 @@ export async function GET(req: NextRequest) {
     const ok = await pingDb()
     let harvested: number | undefined
     if (req.nextUrl.searchParams.get('harvest') === '1') {
-      const { jobs } = await aggregateJobs({ locationType: 'remote', seniority: 'Junior', roles: HARVEST_ROLES })
+      const { jobs } = await aggregateJobs({ locationType: 'remote', seniority: 'Junior', roles: HARVEST_ROLES, deep: true })
       harvested = jobs.length
       await prunePoolJobs(30)
       await purgeBlockedPool(BLOCKED_DOMAINS)
