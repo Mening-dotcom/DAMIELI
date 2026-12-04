@@ -20,7 +20,7 @@ import { upsertJobPool, getPoolJobs } from '@/lib/db'
 
 // LATAM/local boards — their jobs are applyable for a Costa Rica resident even
 // when "onsite", so they bypass the remote-only modality filter.
-const LATAM_SOURCES = new Set(['getonbrd', 'mentorhood'])
+const LATAM_SOURCES = new Set(['getonbrd', 'mentorhood', 'amazon', 'computrabajo'])
 
 export type AggregateFilters = { locationType?: string; seniority?: string; roles?: string[]; deep?: boolean }
 
