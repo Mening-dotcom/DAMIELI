@@ -34,9 +34,9 @@ export async function fetchAshbyJobs(org: string): Promise<NormalizedJob[]> {
 export async function fetchSmartRecruitersCRJobs(company: string): Promise<NormalizedJob[]> {
   try {
     const res = await fetch(`https://api.smartrecruiters.com/v1/companies/${company}/postings?country=cr&limit=100`, {
-      headers: { 'User-Agent': 'DAMIELI personal job-search tool' }, cache: 'no-store',
+      headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36' }, cache: 'no-store',
     })
-    if (!res.ok) return []
+    if (!res.ok) throw new Error(`smartrecruiters ${company}: HTTP ${res.status}`)
     const data = await res.json()
     const rows: any[] = Array.isArray(data?.content) ? data.content : []
     return rows.map((j: any) => ({
@@ -50,5 +50,5 @@ export async function fetchSmartRecruitersCRJobs(company: string): Promise<Norma
       postedAt: j.releasedDate ? String(j.releasedDate) : null,
       url: `https://jobs.smartrecruiters.com/${encodeURIComponent(company)}/${j.id}`,
     }))
-  } catch { return [] }
+  } catch (e) { throw e instanceof Error ? e : new Error('smartrecruiters failed') }
 }
