@@ -207,6 +207,38 @@ export async function purgeBlockedPool(domains: string[]): Promise<void> {
   }
 }
 
+// ── Apply queue — jobs the user asked DAMIELI to apply to. ────────────
+export type ApplyItem = { id: string; userId: string; url: string; title: string; company: string; platform: string }
+
+export async function enqueueApply(item: ApplyItem): Promise<{ ok: boolean; already?: boolean }> {
+  try {
+    // Dedupe: one queue row per user+url.
+    const { data } = await db().from('apply_queue').select('id,status').eq('userId', item.userId).eq('url', item.url).limit(1)
+    if (data && data.length) return { ok: true, already: true }
+    const now = new Date().toISOString()
+    const { error } = await db().from('apply_queue').insert({
+      id: item.id, userId: item.userId, url: item.url, title: item.title, company: item.company,
+      platform: item.platform, status: 'queued', createdAt: now, updatedAt: now,
+    })
+    if (error) { console.error('enqueueApply error (table missing? run supabase/apply_queue.sql)', error.message); return { ok: false } }
+    return { ok: true }
+  } catch (e) {
+    console.error('enqueueApply error', e)
+    return { ok: false }
+  }
+}
+
+export async function listApplyQueue(userId: string): Promise<Array<{ id: string; url: string; title: string; company: string; platform: string; status: string; note: string | null; receiptUrl: string | null }>> {
+  try {
+    const { data, error } = await db().from('apply_queue').select('id,url,title,company,platform,status,note,receiptUrl').eq('userId', userId).order('createdAt', { ascending: false }).limit(100)
+    if (error) { console.error('listApplyQueue error', error.message); return [] }
+    return data || []
+  } catch (e) {
+    console.error('listApplyQueue error', e)
+    return []
+  }
+}
+
 // ── Daily usage caps (cost protection for the AI endpoints) ───────────
 // Counted in Supabase so the cap holds across serverless instances. FAILS
 // OPEN if the table is missing (run supabase/usage_daily.sql) — the app must
