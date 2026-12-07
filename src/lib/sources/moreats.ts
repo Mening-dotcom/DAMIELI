@@ -40,7 +40,7 @@ export async function fetchSmartRecruitersCRJobs(company: string): Promise<Norma
     const data = await res.json()
     const rows: any[] = Array.isArray(data?.content) ? data.content : []
     return rows.map((j: any) => ({
-      source: 'ats',
+      source: 'smartrecruiters-cr', // its own source name → counts as LOCAL (onsite-in-CR is applyable)
       title: String(j.name || 'Untitled role'),
       company,
       description: '', // list API has no description; title+company+CR location carry the match
