@@ -2,7 +2,7 @@
 import React from 'react'
 import { ghostBtnStyle, primaryBtnStyle } from './ui'
 
-export type SearchPrefs = { modality: string; seniority: string; minSalary: number; zone: string; keywords: string; onlyApplyable: boolean }
+export type SearchPrefs = { modality: string; seniority: string; minSalary: number; zone: string; keywords: string; onlyApplyable: boolean; directOnly?: boolean }
 
 export function SettingsTab({ searchPrefs, setSearchPrefs, autoPickRoles, rolesLoading, onSave }: {
   searchPrefs: SearchPrefs

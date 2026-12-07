@@ -4,6 +4,7 @@ import { ScoreBadge, EligibilityBadge } from './JobBadges'
 import { primaryBtnStyle } from './ui'
 import { SearchPrefs } from './SettingsTab'
 import { JobListing } from '@/lib/types'
+import { applyPlatform } from '@/lib/applyPlatform'
 
 const JOBS_PER_PAGE = 8
 
@@ -36,6 +37,10 @@ export function JobsTab({ jobsList, jobsLoading, jobsError, jobsSources, matchin
           // "all" shows everything EXCEPT jobs you've hidden; the other tabs show
           // exactly that status (saved / applied / hidden).
           let viewed = jobView === 'all' ? jobsList.filter((j) => statusOf(j) !== 'hidden') : jobsList.filter((j) => statusOf(j) === jobView)
+          // PRODUCT PRINCIPLE: by default DAMIELI offers only DIRECT-APPLY jobs
+          // (supported ATS platforms — the agent can fill those forms).
+          const directOnly = searchPrefs.directOnly !== false
+          if (directOnly && jobView === 'all') viewed = viewed.filter((j) => applyPlatform(j.url))
           // In the main view, drop roles you can't apply to from Costa Rica.
           // After Smart match we use the AI's real verdict (aiEligible === 'no');
           // before that we fall back to the weak keyword guess. Toggle off for a
@@ -81,6 +86,11 @@ export function JobsTab({ jobsList, jobsLoading, jobsError, jobsSources, matchin
                 title="Hide jobs that require US work authorization. Turn off if you can legally work in the US."
                 style={{ padding: '6px 14px', borderRadius: 999, fontSize: 12, fontWeight: 700, cursor: 'pointer', border: '1px solid ' + (searchPrefs.onlyApplyable ? '#16a34a' : '#dfe4f3'), background: searchPrefs.onlyApplyable ? '#dcfce7' : '#fff', color: searchPrefs.onlyApplyable ? '#15803d' : '#475569' }}
               >🌎 Apply from Costa Rica {searchPrefs.onlyApplyable ? 'ON' : 'OFF'}</button>
+              <button
+                onClick={() => { const next = { ...searchPrefs, directOnly: searchPrefs.directOnly === false ? true : false }; setSearchPrefs(next); setJobsPage(1); try { window.localStorage.setItem('damieli_search_prefs', JSON.stringify(next)) } catch { /* ignore */ } }}
+                title="Only jobs on supported ATS platforms (Greenhouse, Lever, Ashby, SmartRecruiters, Amazon) — the ones DAMIELI can apply to directly."
+                style={{ padding: '6px 14px', borderRadius: 999, fontSize: 12, fontWeight: 700, cursor: 'pointer', border: '1px solid ' + (searchPrefs.directOnly !== false ? '#7c3aed' : '#dfe4f3'), background: searchPrefs.directOnly !== false ? '#f3e8ff' : '#fff', color: searchPrefs.directOnly !== false ? '#6d28d9' : '#475569' }}
+              >⚡ Direct apply {searchPrefs.directOnly !== false ? 'ON' : 'OFF'}</button>
               {searchPrefs.onlyApplyable && hiddenUsOnly > 0 && (
                 <span style={{ fontSize: 12, color: '#64748b' }}>{hiddenUsOnly} US-only hidden</span>
               )}
@@ -103,6 +113,7 @@ export function JobsTab({ jobsList, jobsLoading, jobsError, jobsSources, matchin
                   {typeof job.score === 'number' && <ScoreBadge score={job.score} reason={job.reason} />}
                   <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
                     <EligibilityBadge aiEligible={job.aiEligible} aiEligReason={job.aiEligReason} eligibility={job.eligibility} />
+                    {applyPlatform(job.url) && <span style={{ fontSize: 11, fontWeight: 700, padding: '3px 9px', borderRadius: 999, background: '#f3e8ff', color: '#6d28d9' }}>⚡ Direct · {applyPlatform(job.url)}</span>}
                     {[job.remoteType, job.location, job.salaryText].filter(Boolean).map((tag, k) => (
                       <span key={k} style={{ fontSize: 11, padding: '3px 9px', borderRadius: 999, background: 'rgba(0,0,0,0.06)', color: '#334155' }}>{tag}</span>
                     ))}
