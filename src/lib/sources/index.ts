@@ -7,7 +7,7 @@ import { fetchJobicyJobs } from './jobicy'
 import { fetchHimalayasJobs } from './himalayas'
 import { fetchGetOnBoardJobs, fetchGetOnBoardCategoryJobs } from './getonbrd'
 import { fetchTheMuseJobs } from './themuse'
-import { fetchAtsJobs } from './ats' // direct company hiring systems — no key
+import { fetchAtsJobs, fetchGreenhouseLite, fetchLeverLite, MEGA_GREENHOUSE, MEGA_LEVER } from './ats' // direct company hiring systems — no key
 import { fetchAmazonJobsCR } from './amazonjobs' // amazon.jobs Costa Rica — no key
 import { fetchAshbyJobs, fetchSmartRecruitersCRJobs, ASHBY_ORGS, SMARTRECRUITERS_CR } from './moreats' // more direct-employer ATS — no key
 import { fetchJSearchJobs } from './jsearch' // key-gated
@@ -73,7 +73,7 @@ export async function aggregateJobs(filters: AggregateFilters): Promise<{ jobs: 
     // every refresh; deep=true (daily harvest) also sweeps 32 of the world's
     // top companies (Anthropic, Stripe, Databricks, Spotify, Airbnb…) for
     // remote/LATAM-applyable postings into the pool.
-    { name: 'ats', run: () => fetchAtsJobs(!!filters.deep) },
+    { name: 'ats', run: () => fetchAtsJobs() },
     // Amazon's own job board, filtered to Costa Rica — direct employer source.
     { name: 'amazon', run: () => fetchAmazonJobsCR() },
     // SmartRecruiters corporations/BPOs queried BY COUNTRY=CR — real local jobs
@@ -83,7 +83,11 @@ export async function aggregateJobs(filters: AggregateFilters): Promise<{ jobs: 
   // Ashby startups (AI labs, dev tools) — deep harvest only; the applyable-
   // location filter happens via eligibility tagging + pool ranking.
   if (filters.deep) {
+    // Deep harvest: ONE TASK PER BOARD (116 verified companies) — each gets its
+    // own 9s budget instead of sharing one, so slow boards can't sink the rest.
     for (const org of ASHBY_ORGS) tasks.push({ name: `ats:ashby:${org}`, run: () => fetchAshbyJobs(org) })
+    for (const slug of MEGA_GREENHOUSE) tasks.push({ name: `ats:gh:${slug}`, run: () => fetchGreenhouseLite(slug) })
+    for (const slug of MEGA_LEVER) tasks.push({ name: `ats:lv:${slug}`, run: () => fetchLeverLite(slug) })
   }
   // Query-driven sources: the user's few seed terms expand into whole job-title
   // FAMILIES (EN + ES) — "help desk" also searches "service desk", "desktop

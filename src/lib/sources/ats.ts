@@ -14,8 +14,10 @@ const LEVER_BOARDS = ['kavak']
 // descriptions and only during the daily deep harvest; kept only when the
 // location looks applyable (remote / LATAM / Costa Rica / Americas), then they
 // accumulate in the job pool. ~6,000 postings across these boards.
-const MEGA_GREENHOUSE = ['anthropic', 'openai', 'stripe', 'databricks', 'cloudflare', 'mongodb', 'datadog', 'elastic', 'canonical', 'brex', 'coinbase', 'roblox', 'affirm', 'airbnb', 'robinhood', 'reddit', 'scaleai', 'pinterest', 'figma', 'intercom', 'asana', 'instacart', 'gusto', 'vercel', 'dropbox', 'duolingo', 'twitch', 'discord']
-const MEGA_LEVER = ['spotify', 'palantir', 'veeva', 'outreach']
+export const MEGA_GREENHOUSE = ['anthropic', 'openai', 'stripe', 'databricks', 'cloudflare', 'mongodb', 'datadog', 'elastic', 'canonical', 'brex', 'coinbase', 'roblox', 'affirm', 'airbnb', 'robinhood', 'reddit', 'scaleai', 'pinterest', 'figma', 'intercom', 'asana', 'instacart', 'gusto', 'vercel', 'dropbox', 'duolingo', 'twitch', 'discord',
+  // Dec 2026 expansion — all live-verified:
+  'okta', 'samsara', 'adyen', 'flexport', 'fivetran', 'mozilla', 'grafanalabs', 'klaviyo', 'epicgames', 'ripple', 'twilio', 'tailscale', 'faire', 'mercury', 'monzo', 'bitgo', 'pagerduty', 'fastly', 'proton', 'newrelic', 'launchdarkly', 'turing', 'algolia', 'gocardless', 'squarespace', 'wise', 'buildkite', 'wikimedia', 'circleci', 'brave', 'consensys', 'airtable', 'cockroachlabs', 'planetscale', 'khanacademy', 'lattice', 'netlify', 'upwork', 'calm']
+export const MEGA_LEVER = ['spotify', 'palantir', 'veeva', 'outreach', 'ro']
 const APPLYABLE_LOC = /remote|anywhere|worldwide|global|latin ?america|latam|costa rica|americas|virtual/i
 
 async function fetchGreenhouse(slug: string, withContent = true): Promise<NormalizedJob[]> {
@@ -62,18 +64,23 @@ async function fetchLever(slug: string): Promise<NormalizedJob[]> {
   } catch { return [] }
 }
 
-export async function fetchAtsJobs(deep = false): Promise<NormalizedJob[]> {
-  const tier1 = [
+// Tier-1 bundle: 7 LATAM boards with full descriptions, fits one 9s task.
+export async function fetchAtsJobs(): Promise<NormalizedJob[]> {
+  const results = await Promise.all([
     ...GREENHOUSE_BOARDS.map((s) => fetchGreenhouse(s, true)),
     ...LEVER_BOARDS.map(fetchLever),
-  ]
-  // Deep harvest (daily cron): sweep the mega boards title-only and keep only
-  // the postings a Costa-Rica applicant could plausibly hold.
-  const tier2 = deep
-    ? [...MEGA_GREENHOUSE.map((s) => fetchGreenhouse(s, false)), ...MEGA_LEVER.map(fetchLever)]
-    : []
-  const results = await Promise.all([...tier1, ...tier2])
-  const tier1Count = GREENHOUSE_BOARDS.length + LEVER_BOARDS.length
-  return results
-    .flatMap((rows, i) => (i < tier1Count ? rows : rows.filter((j) => APPLYABLE_LOC.test(j.location || ''))))
+  ])
+  return results.flat()
+}
+
+// Per-board lite fetchers for the deep harvest: 100+ boards can't share one
+// 9s timeout, so the aggregator registers ONE TASK PER BOARD. Title-only
+// (fast), filtered to locations a Costa-Rica applicant could plausibly hold.
+export async function fetchGreenhouseLite(slug: string): Promise<NormalizedJob[]> {
+  const rows = await fetchGreenhouse(slug, false)
+  return rows.filter((j) => APPLYABLE_LOC.test(j.location || ''))
+}
+export async function fetchLeverLite(slug: string): Promise<NormalizedJob[]> {
+  const rows = await fetchLever(slug)
+  return rows.filter((j) => APPLYABLE_LOC.test(j.location || ''))
 }
