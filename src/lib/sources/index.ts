@@ -9,6 +9,7 @@ import { fetchGetOnBoardJobs, fetchGetOnBoardCategoryJobs } from './getonbrd'
 import { fetchTheMuseJobs } from './themuse'
 import { fetchAtsJobs } from './ats' // direct company hiring systems — no key
 import { fetchAmazonJobsCR } from './amazonjobs' // amazon.jobs Costa Rica — no key
+import { fetchAshbyJobs, fetchSmartRecruitersCRJobs, ASHBY_ORGS, SMARTRECRUITERS_CR } from './moreats' // more direct-employer ATS — no key
 import { fetchJSearchJobs } from './jsearch' // key-gated
 import { fetchAdzunaJobs } from './adzuna' // key-gated
 import { fetchGoogleJobs } from './serpapi' // key-gated (SERPAPI_KEY)
@@ -75,7 +76,15 @@ export async function aggregateJobs(filters: AggregateFilters): Promise<{ jobs: 
     { name: 'ats', run: () => fetchAtsJobs(!!filters.deep) },
     // Amazon's own job board, filtered to Costa Rica — direct employer source.
     { name: 'amazon', run: () => fetchAmazonJobsCR() },
+    // SmartRecruiters corporations/BPOs queried BY COUNTRY=CR — real local jobs
+    // (Sutherland, Experian, Alorica, TTEC), apply link = the employer.
+    ...SMARTRECRUITERS_CR.map((c) => ({ name: `ats:sr:${c}`, run: () => fetchSmartRecruitersCRJobs(c) })),
   ]
+  // Ashby startups (AI labs, dev tools) — deep harvest only; the applyable-
+  // location filter happens via eligibility tagging + pool ranking.
+  if (filters.deep) {
+    for (const org of ASHBY_ORGS) tasks.push({ name: `ats:ashby:${org}`, run: () => fetchAshbyJobs(org) })
+  }
   // Query-driven sources: the user's few seed terms expand into whole job-title
   // FAMILIES (EN + ES) — "help desk" also searches "service desk", "desktop
   // support", "soporte técnico", "mesa de ayuda"… so a job never escapes just
