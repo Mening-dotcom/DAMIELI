@@ -24,7 +24,8 @@ export async function POST(req: NextRequest) {
     setSessionCookie(res, matchedUser.id)
     return res
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : 'Unknown error'
+    console.error(err)
+    const message = 'Something went wrong — please try again.'
     return NextResponse.json({ error: message }, { status: 500 })
   }
 }

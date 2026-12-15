@@ -11,7 +11,7 @@ const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || 'menabravo.steven@gmail.com').to
 
 export async function checkDailyCap(
   req: NextRequest,
-  kind: 'match' | 'generate' | 'roles',
+  kind: 'match' | 'generate' | 'roles' | 'fetch',
   userLimit: number,
   anonLimit: number,
 ): Promise<{ allowed: boolean; message?: string }> {

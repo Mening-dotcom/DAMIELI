@@ -75,6 +75,16 @@ export async function findUserById(id: string) {
 
 export async function saveGeneratedCV(cv: any, userId: string) {
   try {
+    // Ownership guard: ids can come from the client (history import), and the
+    // upsert below would otherwise let anyone overwrite — and take over — a
+    // row belonging to another user just by knowing its id.
+    if (cv && cv.id) {
+      const { data: existing } = await db().from('history').select('userId').eq('id', cv.id).limit(1)
+      if (existing && existing.length && existing[0].userId !== userId) {
+        console.error('saveGeneratedCV: refused cross-user overwrite')
+        return
+      }
+    }
     const { error } = await db().from('history').upsert({
       id: cv.id,
       userId,
@@ -243,7 +253,7 @@ export async function listApplyQueue(userId: string): Promise<Array<{ id: string
 // Counted in Supabase so the cap holds across serverless instances. FAILS
 // OPEN if the table is missing (run supabase/usage_daily.sql) — the app must
 // never break because metering is unavailable; it just logs.
-export async function bumpUsage(identity: string, kind: 'match' | 'generate' | 'roles', limit: number): Promise<{ allowed: boolean; used: number }> {
+export async function bumpUsage(identity: string, kind: 'match' | 'generate' | 'roles' | 'fetch', limit: number): Promise<{ allowed: boolean; used: number }> {
   try {
     const day = new Date().toISOString().slice(0, 10)
     const { data, error } = await db().from('usage_daily').select('count').eq('identity', identity).eq('day', day).eq('kind', kind).limit(1)

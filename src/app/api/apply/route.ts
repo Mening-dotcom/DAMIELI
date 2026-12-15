@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getUserIdFromRequest } from '@/lib/auth'
 import { enqueueApply, listApplyQueue } from '@/lib/db'
 import { applyPlatform } from '@/lib/applyPlatform'
+import { rateLimit } from '@/lib/rate-limit'
 
 export const runtime = 'nodejs'
 
@@ -16,6 +17,8 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const userId = getUserIdFromRequest(req)
   if (!userId) return NextResponse.json({ error: 'Sign in to apply' }, { status: 401 })
+  const limit = rateLimit(req, { windowMs: 60_000, max: 30 })
+  if (!limit.allowed) return NextResponse.json({ error: 'Too many requests' }, { status: 429 })
   try {
     const { url, title, company } = await req.json()
     const platform = applyPlatform(url)

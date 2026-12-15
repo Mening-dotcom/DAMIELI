@@ -86,7 +86,8 @@ Return ONLY a JSON array, no markdown, no extra text:
     }
     return NextResponse.json({ success: true, scores })
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : 'Unknown error'
+    console.error(err)
+    const message = 'Something went wrong — please try again.'
     // Surface upstream rate limiting as a real 429 so the client can back off
     // and retry instead of treating it as a dead batch.
     const status = (err as { status?: number })?.status === 429 ? 429 : 500

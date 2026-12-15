@@ -34,7 +34,9 @@ function getClientKey(req: NextRequest) {
 }
 
 export function rateLimit(req: NextRequest, options: RateLimitOptions): RateLimitResult {
-  const key = getClientKey(req)
+  // Bucket per client AND route — a single shared bucket let one route's
+  // limit leak into another's (login allowance consumed by other calls).
+  const key = getClientKey(req) + '|' + req.nextUrl.pathname
   const now = Date.now()
   const ratePerMs = options.max / options.windowMs
   const entry = limiter.get(key) || { tokens: options.max, lastRefill: now }

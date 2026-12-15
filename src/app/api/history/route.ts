@@ -10,7 +10,8 @@ export async function GET(req: NextRequest) {
     const rows = await getHistory(userId)
     return NextResponse.json({ success: true, history: rows })
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : 'Unknown error'
+    console.error(err)
+    const message = 'Something went wrong — please try again.'
     return NextResponse.json({ error: message }, { status: 500 })
   }
 }

@@ -15,6 +15,8 @@ export async function POST(req: NextRequest) {
     if (!email || !password) return NextResponse.json({ error: 'Email and password required' }, { status: 400 })
 
     const normalizedEmail = String(email).trim().toLowerCase()
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail) || normalizedEmail.length > 254) return NextResponse.json({ error: 'Enter a valid email' }, { status: 400 })
+    if (String(password).length < 8 || String(password).length > 200) return NextResponse.json({ error: 'Password must be at least 8 characters' }, { status: 400 })
     const existing = await findUserByEmail(normalizedEmail)
     if (existing) return NextResponse.json({ error: 'User already exists' }, { status: 400 })
 
@@ -26,7 +28,8 @@ export async function POST(req: NextRequest) {
     setSessionCookie(res, id)
     return res
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : 'Unknown error'
+    console.error(err)
+    const message = 'Something went wrong — please try again.'
     return NextResponse.json({ error: message }, { status: 500 })
   }
 }

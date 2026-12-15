@@ -209,7 +209,8 @@ Return ONLY the corrected full CV JSON (same schema, including atsScore/matchedK
 
     return NextResponse.json({ success: true, cvData })
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : 'Unknown error'
+    console.error(err)
+    const message = 'Something went wrong — please try again.'
     return NextResponse.json({ error: message }, { status: 500 })
   }
 }

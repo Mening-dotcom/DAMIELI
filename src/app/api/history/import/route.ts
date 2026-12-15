@@ -4,7 +4,7 @@ import { saveGeneratedCV } from '@/lib/db'
 import { rateLimit } from '@/lib/rate-limit'
 
 export async function POST(req: NextRequest) {
-  const limit = rateLimit(req, { windowMs: 60_000, max: 1000 }) 
+  const limit = rateLimit(req, { windowMs: 60_000, max: 20 })
   if (!limit.allowed) {
     return NextResponse.json({ error: 'Rate limit exceeded. Try again later.' }, { status: 429, headers: { 'Retry-After': String(limit.retryAfter || 60) } })
   }
@@ -14,7 +14,7 @@ export async function POST(req: NextRequest) {
     if (!userId) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
     const payload = await req.json()
-    const items = Array.isArray(payload.history) ? payload.history : (payload.item ? [payload.item] : [])
+    const items = (Array.isArray(payload.history) ? payload.history : (payload.item ? [payload.item] : [])).slice(0, 100)
     if (!items.length) return NextResponse.json({ error: 'No history items provided' }, { status: 400 })
 
     for (const it of items) {
@@ -42,7 +42,8 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ success: true, imported: items.length })
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : 'Unknown error'
+    console.error(err)
+    const message = 'Something went wrong — please try again.'
     return NextResponse.json({ error: message }, { status: 500 })
   }
 }
