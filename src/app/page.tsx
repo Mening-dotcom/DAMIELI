@@ -253,11 +253,14 @@ export default function App() {
     if (!jobsList.length || matching) return
     setMatching(true); setJobsError(''); setMatchProgress('')
     try {
-      const profileText = buildProfileText(state.profile)
-      if (!profileText || profileText.trim().length < 20) {
+      const fullProfile = buildProfileText(state.profile)
+      if (!fullProfile || fullProfile.trim().length < 20) {
         setJobsError('Add your experience in the Profile tab first — matching needs your background.')
         return
       }
+      // The profile is resent in EVERY batch — cap it so an uploaded CV text
+      // doesn't multiply the token bill by 14 batches.
+      const profileText = fullProfile.slice(0, 3500)
       // Only score jobs the user can act on: skip hidden ones, known-restricted
       // ones (when the CR filter is on), and jobs with a FRESH CACHED verdict —
       // those already carry their scores from load time; don't re-pay for them.
@@ -269,10 +272,14 @@ export default function App() {
         if (cacheFresh(j.url)) return false
         return true
       })
+      // COST CONTROL: score at most the 200 best-positioned candidates (they're
+      // already eligibility-ranked). Scoring job #400 adds cost, not signal —
+      // a full 600-job match was costing ~$0.50 of API credit per click.
+      const capped = candidates.slice(0, 200)
       // Small parallel batches of 15: wall time = slowest single batch.
       const CHUNK = 15
       const chunks: JobListing[][] = []
-      for (let ci = 0; ci < candidates.length && chunks.length < 40; ci += CHUNK) chunks.push(candidates.slice(ci, ci + CHUNK))
+      for (let ci = 0; ci < capped.length && chunks.length < 14; ci += CHUNK) chunks.push(capped.slice(ci, ci + CHUNK))
       let failed = 0
       let done = 0
       let capMsg = ''
