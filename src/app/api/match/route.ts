@@ -87,6 +87,12 @@ Return ONLY a JSON array, no markdown, no extra text:
     return NextResponse.json({ success: true, scores })
   } catch (err: unknown) {
     console.error(err)
+    // Out of API credit is an owner problem, not a user error — say so plainly
+    // so users know search still works and matching will return.
+    const raw = err instanceof Error ? err.message : ''
+    if (/credit balance|billing/i.test(raw)) {
+      return NextResponse.json({ success: false, error: 'AI credits exhausted — matching is paused until the owner tops up. Job search still works.' }, { status: 503 })
+    }
     const message = 'Something went wrong — please try again.'
     // Surface upstream rate limiting as a real 429 so the client can back off
     // and retry instead of treating it as a dead batch.
