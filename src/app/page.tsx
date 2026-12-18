@@ -121,7 +121,7 @@ export default function App() {
   // every cached verdict so ALL jobs get re-judged by the better matcher.
   const MATCH_CACHE_KEY = 'damieli_match_cache_v4'
   const MATCH_CACHE_MAX = 800
-  const MATCH_CACHE_TTL = 7 * 864e5 // re-judge after a week (postings change)
+  const MATCH_CACHE_TTL = 14 * 864e5 // re-judge after two weeks — re-scoring is the #1 cost driver
   function readMatchCache(): Record<string, CachedScore> {
     try {
       window.localStorage.removeItem('damieli_match_cache_v2'); window.localStorage.removeItem('damieli_match_cache_v3') // clear abandoned versions
@@ -275,11 +275,11 @@ export default function App() {
       // COST CONTROL: score at most the 200 best-positioned candidates (they're
       // already eligibility-ranked). Scoring job #400 adds cost, not signal —
       // a full 600-job match was costing ~$0.50 of API credit per click.
-      const capped = candidates.slice(0, 200)
+      const capped = candidates.slice(0, 100)
       // Small parallel batches of 15: wall time = slowest single batch.
       const CHUNK = 15
       const chunks: JobListing[][] = []
-      for (let ci = 0; ci < capped.length && chunks.length < 14; ci += CHUNK) chunks.push(capped.slice(ci, ci + CHUNK))
+      for (let ci = 0; ci < capped.length && chunks.length < 7; ci += CHUNK) chunks.push(capped.slice(ci, ci + CHUNK))
       let failed = 0
       let done = 0
       let capMsg = ''
@@ -349,7 +349,7 @@ export default function App() {
         const c = cache[j.url]
         return c && cacheFresh(j.url) ? { ...j, score: c.score, reason: c.reason, aiEligible: c.aiEligible, aiEligReason: c.aiEligReason } : j
       })
-      const top = withScores.filter((j) => j.score != null && j.aiEligible !== 'no').sort((a, b) => (b.score ?? -1) - (a.score ?? -1)).slice(0, 40)
+      const top = withScores.filter((j) => j.score != null && j.aiEligible !== 'no').sort((a, b) => (b.score ?? -1) - (a.score ?? -1)).slice(0, 25)
       if (top.length >= 10 && !capMsg) {
         setMatchProgress('final ranking…')
         try {

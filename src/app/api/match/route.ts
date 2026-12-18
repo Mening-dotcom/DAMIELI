@@ -13,8 +13,8 @@ const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY, maxRetries
 // excerpt is head + tail when the description is long.
 function excerpt(desc: string): string {
   const d = desc.replace(/\s+/g, ' ').trim()
-  if (d.length <= 900) return d
-  return d.slice(0, 500) + ' … ' + d.slice(-400)
+  if (d.length <= 500) return d
+  return d.slice(0, 300) + ' … ' + d.slice(-180)
 }
 
 // POST /api/match  { profileText, jobs: [{title, company, description}] }
