@@ -9,12 +9,19 @@ import { findUserById, bumpUsage } from './db'
 
 const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || 'menabravo.steven@gmail.com').toLowerCase()
 
+// HARD WALLET GUARD: a GLOBAL daily ceiling on Claude calls across ALL users
+// (owner included) — the absolute worst day costs well under $1, so a small
+// top-up can never be drained by one person or one busy afternoon.
+const GLOBAL_LIMITS: Record<string, number> = { match: 150, generate: 20, roles: 30, fetch: 15 }
+
 export async function checkDailyCap(
   req: NextRequest,
   kind: 'match' | 'generate' | 'roles' | 'fetch',
   userLimit: number,
   anonLimit: number,
 ): Promise<{ allowed: boolean; message?: string }> {
+  const g = await bumpUsage('GLOBAL', kind, GLOBAL_LIMITS[kind] ?? 100)
+  if (!g.allowed) return { allowed: false, message: 'Daily AI budget for the whole app is used up — resets at midnight UTC. Job search still works.' }
   const userId = getUserIdFromRequest(req)
   if (userId) {
     const user = await findUserById(userId)
