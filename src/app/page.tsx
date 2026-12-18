@@ -272,10 +272,18 @@ export default function App() {
         if (cacheFresh(j.url)) return false
         return true
       })
-      // COST CONTROL: score at most the 200 best-positioned candidates (they're
-      // already eligibility-ranked). Scoring job #400 adds cost, not signal —
-      // a full 600-job match was costing ~$0.50 of API credit per click.
-      const capped = candidates.slice(0, 100)
+      // COST ENGINEERING: a FREE lexical pre-rank (profile-word overlap,
+      // computed in JS) decides WHICH 100 jobs deserve the paid LLM judgment —
+      // instead of paying for whichever 100 arrived first. The LLM then only
+      // refines an already-relevant shortlist.
+      const profWords = new Set(fullProfile.toLowerCase().split(/[^a-záéíóúñ0-9+#.]+/).filter((w) => w.length >= 4))
+      const lexScore = (j: JobListing) => {
+        const hay = (j.title + ' ' + j.description.slice(0, 1500)).toLowerCase()
+        let s = 0
+        for (const w of hay.split(/[^a-záéíóúñ0-9+#.]+/)) if (w.length >= 4 && profWords.has(w)) s++
+        return s + (j.eligibility === 'latam' ? 8 : j.eligibility === 'worldwide' ? 4 : 0)
+      }
+      const capped = candidates.map((j) => [lexScore(j), j] as const).sort((a, b) => b[0] - a[0]).map(([, j]) => j).slice(0, 100)
       // Small parallel batches of 15: wall time = slowest single batch.
       const CHUNK = 15
       const chunks: JobListing[][] = []
