@@ -9,9 +9,8 @@ import { findUserById, bumpUsage } from './db'
 
 const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || 'menabravo.steven@gmail.com').toLowerCase()
 
-// HARD WALLET GUARD: a GLOBAL daily ceiling on Claude calls across ALL users
-// (owner included) — the absolute worst day costs well under $1, so a small
-// top-up can never be drained by one person or one busy afternoon.
+// HARD WALLET GUARD: a GLOBAL daily ceiling on Claude calls shared by every
+// NON-owner user — the worst day costs well under $1; the owner is unlimited.
 const GLOBAL_LIMITS: Record<string, number> = { match: 150, generate: 20, roles: 30, fetch: 15 }
 
 export async function checkDailyCap(
@@ -20,12 +19,17 @@ export async function checkDailyCap(
   userLimit: number,
   anonLimit: number,
 ): Promise<{ allowed: boolean; message?: string }> {
-  const g = await bumpUsage('GLOBAL', kind, GLOBAL_LIMITS[kind] ?? 100)
-  if (!g.allowed) return { allowed: false, message: 'Daily AI budget for the whole app is used up — resets at midnight UTC. Job search still works.' }
   const userId = getUserIdFromRequest(req)
   if (userId) {
     const user = await findUserById(userId)
-    if (user && String(user.email).toLowerCase() === ADMIN_EMAIL) return { allowed: true } // owner: unlimited
+    // Owner: NO limits of any kind — it's his wallet, his call.
+    if (user && String(user.email).toLowerCase() === ADMIN_EMAIL) return { allowed: true }
+  }
+  // Everyone else shares one global daily ceiling: the worst possible day for
+  // the owner's wallet stays well under $1 regardless of who does what.
+  const g = await bumpUsage('GLOBAL', kind, GLOBAL_LIMITS[kind] ?? 100)
+  if (!g.allowed) return { allowed: false, message: 'Daily AI budget for the whole app is used up — resets at midnight UTC. Job search still works.' }
+  if (userId) {
     const r = await bumpUsage(userId, kind, userLimit)
     if (r.allowed) return { allowed: true }
     return { allowed: false, message: `Daily ${kind} limit reached (${userLimit}/day) — resets at midnight UTC.` }
