@@ -311,3 +311,93 @@ export async function getHistory(userId: string) {
     return []
   }
 }
+
+// ── Apply-agent (worker) queue operations — see PLAN.md "Contratos" ────
+
+export interface ClaimedApplyItem {
+  id: string; userId: string; url: string; title: string; company: string; platform: string
+}
+
+// Recovery: claimed/filling items older than STALE_CLAIM_MINUTES go back to
+// queued (the worker died mid-job). Called inside the worker /next endpoint.
+export async function recoverStaleClaims(staleMinutes: number): Promise<number> {
+  try {
+    const cutoff = new Date(Date.now() - staleMinutes * 60_000).toISOString()
+    const { data, error } = await db().from('apply_queue')
+      .update({ status: 'queued', claimedAt: null, updatedAt: new Date().toISOString() })
+      .in('status', ['claimed', 'filling'])
+      .lt('claimedAt', cutoff)
+      .select('id')
+    if (error) { console.error('recoverStaleClaims error', error.message); return 0 }
+    return (data || []).length
+  } catch (e) {
+    console.error('recoverStaleClaims error', e)
+    return 0
+  }
+}
+
+// Atomic claim of the oldest queued item. The UPDATE is guarded by
+// `status='queued'`, so if two workers race, exactly one wins (the loser's
+// update touches 0 rows and it moves on to the next candidate).
+export async function claimNextApply(): Promise<ClaimedApplyItem | null> {
+  try {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const { data: cand, error } = await db().from('apply_queue')
+        .select('id,userId,url,title,company,platform')
+        .eq('status', 'queued')
+        .order('createdAt', { ascending: true })
+        .limit(1)
+      if (error) { console.error('claimNextApply select error', error.message); return null }
+      if (!cand || !cand.length) return null
+      const item = cand[0] as ClaimedApplyItem
+      const now = new Date().toISOString()
+      const { data: won, error: updErr } = await db().from('apply_queue')
+        .update({ status: 'claimed', claimedAt: now, updatedAt: now })
+        .eq('id', item.id)
+        .eq('status', 'queued')
+        .select('id')
+      if (updErr) { console.error('claimNextApply update error', updErr.message); return null }
+      if (won && won.length) return item
+      // Lost the race for this item — try the next oldest.
+    }
+    return null
+  } catch (e) {
+    console.error('claimNextApply error', e)
+    return null
+  }
+}
+
+export async function getApplyItem(id: string): Promise<{ id: string; userId: string; status: string } | null> {
+  try {
+    const { data, error } = await db().from('apply_queue').select('id,userId,status').eq('id', id).limit(1)
+    if (error) { console.error('getApplyItem error', error.message); return null }
+    return data && data.length ? (data[0] as { id: string; userId: string; status: string }) : null
+  } catch (e) {
+    console.error('getApplyItem error', e)
+    return null
+  }
+}
+
+// Guarded transition: UPDATE only where the row is still in `fromStatus`.
+// Returns false if someone else moved it first (caller answers 409).
+export async function setApplyStatus(
+  id: string,
+  fromStatus: string,
+  toStatus: string,
+  extra: { note?: string; receiptUrl?: string; unanswered?: string[] } = {},
+): Promise<boolean> {
+  try {
+    const patch: Record<string, unknown> = { status: toStatus, updatedAt: new Date().toISOString() }
+    if (extra.note !== undefined) patch.note = String(extra.note).slice(0, 2000)
+    if (extra.receiptUrl !== undefined) patch.receiptUrl = String(extra.receiptUrl).slice(0, 500)
+    if (extra.unanswered !== undefined) patch.unanswered = extra.unanswered
+    if (toStatus === 'queued') patch.claimedAt = null
+    const { data, error } = await db().from('apply_queue')
+      .update(patch).eq('id', id).eq('status', fromStatus).select('id')
+    if (error) { console.error('setApplyStatus error', error.message); return false }
+    return !!(data && data.length)
+  } catch (e) {
+    console.error('setApplyStatus error', e)
+    return false
+  }
+}
