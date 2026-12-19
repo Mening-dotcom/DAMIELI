@@ -23,20 +23,73 @@ HTML y mapea cada campo contra el perfil, lo llena todo incluido el CV, y **se d
 ## FASE 0 — Contratos y decisiones (sin código de agente)
 *Por qué primero: cambiar un contrato después de construir el worker = reescribir todo.*
 
-- [ ] 0.1 Definir la máquina de estados en `apply_queue.status` y documentarla aquí:
-      `queued → claimed → filling → ready_to_submit → applied | failed | expired`
-      (`applied` lo marca el humano desde la UI tras enviar; `expired` si lleva >7 días).
-- [ ] 0.2 Decidir autenticación del worker: header `x-worker-secret` contra env
-      `WORKER_SECRET` (mismo valor en Vercel y en un `.env` local del worker — Steven lo
+- [x] 0.1 Máquina de estados definida (ver Contratos abajo).
+- [x] 0.2 Auth del worker: header `x-worker-secret` comparado timing-safe contra env
+      `WORKER_SECRET` (mismo valor en Vercel y en `.env` local del worker — Steven lo
       pone en ambos lados, nunca en el repo).
-- [ ] 0.3 Decidir dónde viven los screenshots-recibo: bucket de Supabase Storage
-      `receipts` (privado) — el endpoint de status devuelve URLs firmadas de corta vida.
-- [ ] 0.4 Escribir los contratos de los 3 endpoints del worker (request/response JSON):
-      `GET /api/worker/next` (reclama 1 item), `POST /api/worker/status` (actualiza
-      estado + nota), `POST /api/worker/receipt` (sube screenshot).
-- **Verificación:** este archivo actualizado con los contratos escritos y revisados en
-  frío una vez (releer al día siguiente antes de codear). Steven creó el bucket
-  `receipts` y agregó `WORKER_SECRET` en Vercel.
+- [x] 0.3 Recibos: bucket privado de Supabase Storage `receipts`, path
+      `{userId}/{itemId}.png`. La web genera URLs firmadas de 60 min al mostrarlos.
+- [x] 0.4 Contratos de los 3 endpoints escritos (ver Contratos abajo).
+- **Verificación:** contratos escritos abajo (commit en el repo). Releer en frío ANTES
+  de empezar FASE 1. Pendiente de Steven: crear bucket `receipts` (privado) y agregar
+  `WORKER_SECRET` en Vercel → Settings → Environment Variables.
+
+### Contratos (FASE 0 — decididos, no cambiar sin actualizar aquí primero)
+
+**Máquina de estados de `apply_queue.status` — transiciones LEGALES (todo lo demás → 409):**
+
+| De | A | Quién |
+|---|---|---|
+| queued | claimed | worker (GET /next, claim atómico) |
+| claimed | filling | worker |
+| claimed / filling | queued | recovery automático si claimedAt > 15 min (dentro de /next) |
+| filling | ready_to_submit | worker (form lleno + recibo subido) |
+| filling | failed | worker (error real en note) |
+| ready_to_submit | applied | HUMANO (botón "Ya la envié" en la web) |
+| ready_to_submit | expired | cron (>7 días sin submit) |
+| failed | queued | humano (botón "Reintentar", FASE 5) |
+
+**Migración SQL (Steven la pega en Supabase, junto con crear el bucket):**
+```sql
+alter table apply_queue add column if not exists "claimedAt" timestamptz;
+alter table apply_queue add column if not exists "unanswered" jsonb;
+```
+
+**1. `GET /api/worker/next`** — reclama el item `queued` más viejo.
+- Header: `x-worker-secret: <WORKER_SECRET>` (falta/incorrecto → 401).
+- Efecto: primero recovery (claimed/filling con claimedAt >15 min → queued); luego
+  claim atómico: `update ... set status='claimed', claimedAt=now() where id=<id> and
+  status='queued'` — si el update afecta 0 filas, otro worker ganó; tomar el siguiente.
+- 200 sin trabajo: `{ "item": null }`
+- 200 con trabajo:
+```json
+{
+  "item": { "id": "...", "url": "...", "title": "...", "company": "...",
+            "platform": "greenhouse|lever|ashby", "userId": "..." },
+  "profile": { /* app_state.profile completo del DUEÑO del item */ },
+  "rules": { "neverSubmit": true, "demographics": "prefer_not_to_answer",
+             "neverInvent": true }
+}
+```
+
+**2. `POST /api/worker/status`** — transición de estado.
+- Header: `x-worker-secret`. Body:
+```json
+{ "id": "...", "status": "filling|ready_to_submit|failed",
+  "note": "opcional — error real o comentario",
+  "receiptPath": "opcional — path devuelto por /receipt",
+  "unanswered": ["opcional — campos que el perfil no pudo responder"] }
+```
+- Valida contra la tabla de transiciones (estado actual → pedido). Ilegal → 409 con
+  `{ "ok": false, "error": "illegal transition X→Y" }`. Id desconocido → 404.
+- OK → 200 `{ "ok": true }`. Siempre actualiza `updatedAt`; `applied`/`expired` NO se
+  aceptan por este endpoint (son del humano y del cron).
+
+**3. `POST /api/worker/receipt`** — sube el screenshot-recibo.
+- Header: `x-worker-secret`. Body: `{ "id": "...", "imageBase64": "<png>" }` (máx 5 MB).
+- Sube a bucket `receipts` como `{userId}/{id}.png` (upsert — reintento sobreescribe).
+- 200 → `{ "ok": true, "path": "userId/id.png" }`. El worker pasa ese path a /status.
+- La web (GET /api/apply) convierte receiptUrl/path en URL firmada de 60 min al listar.
 
 ## FASE 1 — Endpoints del worker en la web (sin tocar el navegador aún)
 *Por qué así: la cola es la columna vertebral; si el reclamo de items tiene carreras
@@ -126,6 +179,6 @@ Encaja perfecto con el agente: swipe-right alimenta la cola de FASE 1-4.
 ## Registro de avance
 | Fecha | Fase | Resultado | Evidencia |
 |---|---|---|---|
-| — | — | — | — |
+| 2026-12-19 | FASE 0 | Contratos escritos: máquina de estados (8 transiciones legales), auth x-worker-secret, bucket receipts, 3 endpoints, migración SQL (claimedAt+unanswered) | Sección "Contratos" arriba, en este commit. Pendiente Steven: bucket + WORKER_SECRET. Releer en frío antes de FASE 1 |
 
 *Claude: al cerrar cada fase, agregá la fila aquí con link/path a la evidencia.*
