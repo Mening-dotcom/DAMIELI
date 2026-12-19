@@ -12,3 +12,4 @@ payload*.json
 test_signup.json
 tmp_*.js
 *.log
+tsconfig.tsbuildinfo
