@@ -176,6 +176,11 @@ derecha = me gusta; Steven definirá la dirección final. Los descartes se guard
 (localStorage o tabla `dismissed`) para que el deck solo muestre jobs nuevos.
 Encaja perfecto con el agente: swipe-right alimenta la cola de FASE 1-4.
 
+**Notas de diseño de Steven (se acumulan aquí; el rediseño se ejecuta DE ÚLTIMO, dirigido por él):**
+- (2026-12-21, estudiando Refactoring UI) El menú lateral en celular se ve muy antiguo. Hay que
+  integrarlo al propósito de la app — hacer el CV y buscar trabajo — para que todo apunte a eso
+  y la gente lo entienda de entrada.
+
 ## Registro de avance
 | Fecha | Fase | Resultado | Evidencia |
 |---|---|---|---|
