@@ -8,7 +8,7 @@ import { stripHtml } from './util'
 // Live-verified org slugs (API responds with jobs).
 export const ASHBY_ORGS = ['sierra', 'cohere', 'elevenlabs', 'supabase', 'lovable', 'vanta', 'modal', 'replit', 'openart', 'linear', 'posthog', 'runway',
   // Dec 2026 expansion — all live-verified:
-  'cognition', 'langchain', 'temporal', 'decagon', 'n8n', 'exa', 'render', 'dust', 'anyscale', 'warp', 'character', 'firecrawl', 'infisical', 'pinecone', 'resend', 'railway', 'llamaindex', 'mintlify', 'poolside', 'inngest', 'clerk', 'knock', 'weaviate', 'relevanceai']
+  'cognition', 'langchain', 'temporal', 'decagon', 'n8n', 'exa', 'render', 'dust', 'anyscale', 'warp', 'character', 'firecrawl', 'infisical', 'pinecone', 'resend', 'railway', 'llamaindex', 'mintlify', 'poolside', 'inngest', 'clerk', 'knock', 'weaviate', 'relevanceai', 'notion', 'zapier', 'plaid', 'ramp']
 export const SMARTRECRUITERS_CR = ['Sutherland', 'Experian', 'Alorica', 'TTEC']
 
 export async function fetchAshbyJobs(org: string): Promise<NormalizedJob[]> {
