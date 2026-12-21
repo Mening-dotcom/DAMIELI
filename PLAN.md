@@ -181,6 +181,13 @@ Encaja perfecto con el agente: swipe-right alimenta la cola de FASE 1-4.
   integrarlo al propósito de la app — hacer el CV y buscar trabajo — para que todo apunte a eso
   y la gente lo entienda de entrada.
 
+**Backlog de arquitectura (mismo trato que el diseño: se ejecuta cuando Steven lo dirija):**
+1. Partir src/app/page.tsx (~760 lineas, componente dios) en modulos por dominio.
+2. Migraciones SQL versionadas (hoy se pegan a mano en Supabase — riesgo de drift).
+3. Tests de integracion de rutas API (hoy solo logica pura).
+4. Estados de jobs (saved/applied) a Supabase en vez de localStorage (multi-dispositivo).
+5. Monitoreo de errores en produccion (Sentry o similar).
+
 ## Registro de avance
 | Fecha | Fase | Resultado | Evidencia |
 |---|---|---|---|
