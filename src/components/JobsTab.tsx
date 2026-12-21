@@ -4,9 +4,35 @@ import { ScoreBadge, EligibilityBadge } from './JobBadges'
 import { primaryBtnStyle } from './ui'
 import { SearchPrefs } from './SettingsTab'
 import { JobListing } from '@/lib/types'
-import { applyPlatform } from '@/lib/applyPlatform'
+import { applyPlatform, isOneClickApply } from '@/lib/applyPlatform'
 
 const JOBS_PER_PAGE = 8
+
+// "⚡ Prep apply" — enqueues the job for the local agent, which fills the form
+// and STOPS at ready_to_submit; the human reviews and presses Submit (PLAN.md).
+// Shown only on no-account platforms (Greenhouse / Lever / Ashby).
+function PrepApplyButton({ job }: { job: JobListing }) {
+  const [st, setSt] = React.useState<'idle' | 'busy' | 'queued' | 'error'>('idle')
+  if (!isOneClickApply(job.url)) return null
+  const click = async () => {
+    setSt('busy')
+    try {
+      const res = await fetch('/api/apply', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: job.url, title: job.title, company: job.company }),
+      })
+      setSt(res.ok ? 'queued' : 'error')
+    } catch { setSt('error') }
+  }
+  const label = st === 'busy' ? 'Queuing…' : st === 'queued' ? '✓ Queued — fills & pauses for you' : st === 'error' ? '⚠ Retry (sign in?)' : '⚡ Prep apply (you submit)'
+  return (
+    <button onClick={click} disabled={st === 'busy' || st === 'queued'}
+      title="DAMIELI's agent fills the application form with your profile and CV, then waits for YOU to review and submit. Nothing is sent without you."
+      style={{ padding: '9px 14px', borderRadius: 10, fontSize: 12, fontWeight: 700, cursor: st === 'queued' ? 'default' : 'pointer', border: '1px solid #c7b3f7', background: st === 'queued' ? '#f0fdf4' : 'linear-gradient(90deg,#f5f0ff,#fdf0f8)', color: st === 'queued' ? '#15803d' : st === 'error' ? '#b91c1c' : '#6d28d9' }}>
+      {label}
+    </button>
+  )
+}
 
 export function JobsTab({ jobsList, jobsLoading, jobsError, jobsSources, matching, matchProgress, jobsPage, setJobsPage, expandedJob, setExpandedJob, jobView, setJobView, jobStatusMap, markJob, searchPrefs, setSearchPrefs, loadJobs, scoreMatches, exportApplyList, onImportJobs, onCreateCV }: {
   jobsList: JobListing[]
@@ -120,6 +146,7 @@ export function JobsTab({ jobsList, jobsLoading, jobsError, jobsSources, matchin
                   </div>
                   <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 12 }}>
                     <button onClick={() => onCreateCV(job)} style={primaryBtnStyle}>Create tailored CV →</button>
+                    <PrepApplyButton job={job} />
                     <a href={job.url} target="_blank" rel="noopener noreferrer" style={{ padding: '9px 14px', borderRadius: 10, background: '#f1f5f9', color: '#0f172a', border: '1px solid #e2e8f0', fontSize: 12, fontWeight: 600, textDecoration: 'none' }}>Open &amp; Apply →</a>
                     <button onClick={() => setExpandedJob(open ? null : idx)} style={{ padding: '9px 14px', borderRadius: 10, background: 'transparent', color: '#4f46e5', border: '1px solid #cbd5e1', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>{open ? 'Hide details' : 'Details'}</button>
                     <button onClick={() => markJob(job, 'saved')} style={statusBtn(statusOf(job) === 'saved')}>{statusOf(job) === 'saved' ? '★ Saved' : '☆ Save'}</button>
