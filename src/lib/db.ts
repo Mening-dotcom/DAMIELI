@@ -253,7 +253,7 @@ export async function listApplyQueue(userId: string): Promise<Array<{ id: string
 // Counted in Supabase so the cap holds across serverless instances. FAILS
 // OPEN if the table is missing (run supabase/usage_daily.sql) — the app must
 // never break because metering is unavailable; it just logs.
-export async function bumpUsage(identity: string, kind: 'match' | 'generate' | 'roles' | 'fetch', limit: number): Promise<{ allowed: boolean; used: number }> {
+export async function bumpUsage(identity: string, kind: 'match' | 'generate' | 'roles' | 'fetch' | 'agent', limit: number): Promise<{ allowed: boolean; used: number }> {
   try {
     const day = new Date().toISOString().slice(0, 10)
     const { data, error } = await db().from('usage_daily').select('count').eq('identity', identity).eq('day', day).eq('kind', kind).limit(1)
