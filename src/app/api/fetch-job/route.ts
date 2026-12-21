@@ -13,7 +13,7 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    // Most expensive call in the app (Sonnet + web search): signed-in only, capped.
+    // Haiku + web search (was Sonnet 4.5 — deprecated by Anthropic): signed-in only, capped.
     if (!getUserIdFromRequest(req)) return NextResponse.json({ error: 'Sign in to fetch job links' }, { status: 401 })
     const cap = await checkDailyCap(req, 'fetch', 15, 0)
     if (!cap.allowed) return NextResponse.json({ error: cap.message }, { status: 403 })
@@ -24,7 +24,7 @@ export async function POST(req: NextRequest) {
     if (!/^https?:$/.test(parsedUrl.protocol) || String(url).length > 500) return NextResponse.json({ error: 'Invalid URL' }, { status: 400 })
 
     const message = await client.messages.create({
-      model: 'claude-sonnet-4-5',
+      model: 'claude-haiku-4-5-20251001',
       max_tokens: 2048,
       tools: [{ type: 'web_search_20250305' as const, name: 'web_search' }],
       messages: [{
