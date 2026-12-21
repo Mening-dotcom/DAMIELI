@@ -128,15 +128,15 @@ Un worker que pierde items o se cuelga silenciosamente es peor que no tener work
 plataforma; el mapeo semántico por IA sobrevive. Lo fijo es el ESQUELETO por plataforma
 (dónde está el form), lo inteligente es el CONTENIDO (qué va en cada campo).*
 
-- [ ] 3.1 Extractor de formulario: del DOM, lista de campos visibles con
+- [x] 3.1 Extractor de formulario: del DOM, lista de campos visibles con
       {id, tipo, label, opciones si es select/radio, requerido}. Reusar la lógica de
       labelText del apply.mjs probado.
-- [ ] 3.2 Prompt de mapeo (UNA llamada Haiku por job): entrada = lista de campos +
+- [x] 3.2 Prompt de mapeo (UNA llamada Haiku por job): entrada = lista de campos +
       perfil + reglas; salida = JSON `{campoId: valor}` + `unanswered[]` para lo que no
       se puede responder con el perfil (NUNCA inventar — regla #2).
-- [ ] 3.3 Ejecutor: aplicar el mapeo con setVal/selectOption/radios del motor probado;
+- [x] 3.3 Ejecutor: aplicar el mapeo con setVal/selectOption/radios del motor probado;
       CV con la técnica verificada (input+change dual + verify loop).
-- [ ] 3.4 Presupuesto: registrar cada llamada del agente en `usage_daily`
+- [x] 3.4 Presupuesto: registrar cada llamada del agente en `usage_daily`
       (identity='AGENT') con techo diario 60.
 - **Verificación:** contra 3 puestos REALES (1 Greenhouse, 1 Lever, 1 Ashby), fill-only:
   screenshot de cada formulario lleno, revisión visual de los 3 PNGs (campos correctos,
@@ -176,6 +176,8 @@ derecha = me gusta; Steven definirá la dirección final. Los descartes se guard
 (localStorage o tabla `dismissed`) para que el deck solo muestre jobs nuevos.
 Encaja perfecto con el agente: swipe-right alimenta la cola de FASE 1-4.
 
+**Nota producto (Steven, 2026-12-21):** despues de la pagina 3 casi no hay jobs con boton ⚡ — ampliar empresas no-account y considerar ordenar los one-click primero.
+
 **Notas de diseño de Steven (se acumulan aquí; el rediseño se ejecuta DE ÚLTIMO, dirigido por él):**
 - (2026-12-21, estudiando Refactoring UI) El menú lateral en celular se ve muy antiguo. Hay que
   integrarlo al propósito de la app — hacer el CV y buscar trabajo — para que todo apunte a eso
@@ -191,6 +193,7 @@ Encaja perfecto con el agente: swipe-right alimenta la cola de FASE 1-4.
 ## Registro de avance
 | Fecha | Fase | Resultado | Evidencia |
 |---|---|---|---|
+| 2026-12-21 | FASE 3 | Verificado fill-only en 2 jobs REALES de Greenhouse (GitLab BDR 15/36 campos + Sezzle intern 11/28): contacto correcto, CV adjunto visible en ambos, demograficos sin tocar, cero inventos (salario/GPA/cover letter -> unanswered). Revision visual de los 2 PNG. PENDIENTE: 1 job Lever + 1 Ashby antes de FASE 4 | screenshots/8mqd5zjws1.png y 05i8xd7oev.png (damieli-apply) |
 | 2026-12-21 | FASE 2 | agent.mjs corrido en vivo: reclamo 2 items en orden (Sezzle, Ebanx), abrio pestanas, reporto filling, durmio con cola vacia. Matado a mitad: items quedaron filling y RECOVERY OK — ambos volvieron a queued y se reclamaron de nuevo (check-recovery.mjs). Log con formato [hh:mm] #id Empresa — Titulo -> estado | salida agent.mjs 07:07 + check-recovery RECOVERY OK |
 | 2026-12-21 | FASE 1 | Endpoints /next y /status en produccion. Verificacion 10/10 contra prod: 401 sin/mal secret, doble claim paralelo entrego items DISTINTOS (Ebanx vs Sezzle), perfil+rules en /next, claimed->filling 200, filling->filling 409, applied por worker 403, id desconocido 404. 21 tests Vitest verdes | verify-fase1.mjs (damieli-apply), commit e9ad331 |
 | 2026-12-19 | FASE 0 | Contratos escritos: máquina de estados (8 transiciones legales), auth x-worker-secret, bucket receipts, 3 endpoints, migración SQL (claimedAt+unanswered) | Sección "Contratos" arriba, en este commit. Pendiente Steven: bucket + WORKER_SECRET. Releer en frío antes de FASE 1 |
