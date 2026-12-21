@@ -112,13 +112,13 @@ alter table apply_queue add column if not exists "unanswered" jsonb;
 *Por qué así: primero el loop confiable (reclamar→reportar), después la inteligencia.
 Un worker que pierde items o se cuelga silenciosamente es peor que no tener worker.*
 
-- [ ] 2.1 `damieli-apply/agent.mjs`: loop cada 30s → `GET /next`; si no hay items,
+- [x] 2.1 `damieli-apply/agent.mjs`: loop cada 30s → `GET /next`; si no hay items,
       duerme; si hay, abre el navegador persistente (reusar patrón de apply.mjs),
       navega al URL, reporta `filling`.
-- [ ] 2.2 Manejo de fallos: cualquier excepción → `POST /status failed` con la nota del
+- [x] 2.2 Manejo de fallos: cualquier excepción → `POST /status failed` con la nota del
       error real (nunca tragar errores); Ctrl+C limpio (cierra navegador, no deja item
       en `claimed`).
-- [ ] 2.3 Log legible en consola: `[hh:mm] #id Empresa — Título → estado`.
+- [x] 2.3 Log legible en consola: `[hh:mm] #id Empresa — Título → estado`.
 - **Verificación:** encolar 2 jobs de prueba desde la web; correr el agente; verlo
   reclamar los 2 en orden, abrir las páginas, reportar `filling`, y al matarlo a mitad
   de uno, confirmar que ese item vuelve a `queued` en ≤15 min.
@@ -191,6 +191,7 @@ Encaja perfecto con el agente: swipe-right alimenta la cola de FASE 1-4.
 ## Registro de avance
 | Fecha | Fase | Resultado | Evidencia |
 |---|---|---|---|
+| 2026-12-21 | FASE 2 | agent.mjs corrido en vivo: reclamo 2 items en orden (Sezzle, Ebanx), abrio pestanas, reporto filling, durmio con cola vacia. Matado a mitad: items quedaron filling y RECOVERY OK — ambos volvieron a queued y se reclamaron de nuevo (check-recovery.mjs). Log con formato [hh:mm] #id Empresa — Titulo -> estado | salida agent.mjs 07:07 + check-recovery RECOVERY OK |
 | 2026-12-21 | FASE 1 | Endpoints /next y /status en produccion. Verificacion 10/10 contra prod: 401 sin/mal secret, doble claim paralelo entrego items DISTINTOS (Ebanx vs Sezzle), perfil+rules en /next, claimed->filling 200, filling->filling 409, applied por worker 403, id desconocido 404. 21 tests Vitest verdes | verify-fase1.mjs (damieli-apply), commit e9ad331 |
 | 2026-12-19 | FASE 0 | Contratos escritos: máquina de estados (8 transiciones legales), auth x-worker-secret, bucket receipts, 3 endpoints, migración SQL (claimedAt+unanswered) | Sección "Contratos" arriba, en este commit. Pendiente Steven: bucket + WORKER_SECRET. Releer en frío antes de FASE 1 |
 
