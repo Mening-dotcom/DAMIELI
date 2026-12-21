@@ -95,15 +95,15 @@ alter table apply_queue add column if not exists "unanswered" jsonb;
 *Por qué así: la cola es la columna vertebral; si el reclamo de items tiene carreras
 (dos workers tomando el mismo job), todo lo demás hereda el bug.*
 
-- [ ] 1.1 `src/app/api/worker/next/route.ts`: valida `x-worker-secret`; reclama
+- [x] 1.1 `src/app/api/worker/next/route.ts`: valida `x-worker-secret`; reclama
       atómicamente el item `queued` más viejo (update status→`claimed` + `claimedAt`,
       con condición WHERE status='queued' para evitar carreras); devuelve item + perfil
       completo del dueño + reglas de respuestas.
-- [ ] 1.2 `src/app/api/worker/status/route.ts`: valida secret; transiciones permitidas
+- [x] 1.2 `src/app/api/worker/status/route.ts`: valida secret; transiciones permitidas
       SOLO según la máquina de estados de 0.1 (rechazar saltos ilegales).
-- [ ] 1.3 Recuperación: items `claimed`/`filling` por >15 min vuelven a `queued`
+- [x] 1.3 Recuperación: items `claimed`/`filling` por >15 min vuelven a `queued`
       (el worker murió a mitad) — chequeo dentro de /next.
-- [ ] 1.4 Tests Vitest de la máquina de estados y del reclamo (mock de db).
+- [x] 1.4 Tests Vitest de la máquina de estados y del reclamo (mock de db).
 - **Verificación:** `npm test` verde con los tests nuevos; curl a /next sin secret → 401;
   con secret → item JSON; doble curl simultáneo no entrega el mismo item dos veces
   (probar con 2 curls en paralelo). Build + deploy + probar contra producción.
@@ -191,6 +191,7 @@ Encaja perfecto con el agente: swipe-right alimenta la cola de FASE 1-4.
 ## Registro de avance
 | Fecha | Fase | Resultado | Evidencia |
 |---|---|---|---|
+| 2026-12-21 | FASE 1 | Endpoints /next y /status en produccion. Verificacion 10/10 contra prod: 401 sin/mal secret, doble claim paralelo entrego items DISTINTOS (Ebanx vs Sezzle), perfil+rules en /next, claimed->filling 200, filling->filling 409, applied por worker 403, id desconocido 404. 21 tests Vitest verdes | verify-fase1.mjs (damieli-apply), commit e9ad331 |
 | 2026-12-19 | FASE 0 | Contratos escritos: máquina de estados (8 transiciones legales), auth x-worker-secret, bucket receipts, 3 endpoints, migración SQL (claimedAt+unanswered) | Sección "Contratos" arriba, en este commit. Pendiente Steven: bucket + WORKER_SECRET. Releer en frío antes de FASE 1 |
 
 *Claude: al cerrar cada fase, agregá la fila aquí con link/path a la evidencia.*
