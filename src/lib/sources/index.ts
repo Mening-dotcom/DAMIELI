@@ -26,7 +26,7 @@ const LATAM_SOURCES = new Set(['getonbrd', 'mentorhood', 'amazon', 'computrabajo
 export type AggregateFilters = { locationType?: string; seniority?: string; roles?: string[]; deep?: boolean }
 
 const PER_SOURCE_TIMEOUT_MS = 9000
-const MAX_RESULTS = 800            // busqueda normal
+const MAX_RESULTS = 2000           // busqueda normal (con 240 tableros, 800 ahogaba los directos)
 const MAX_RESULTS_DEEP = 4000      // harvest diario: que quepan los ~240 tableros
 
 function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {

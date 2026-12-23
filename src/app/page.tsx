@@ -13,6 +13,7 @@ import { ProfileTab } from '@/components/ProfileTab'
 import { ProfileModals } from '@/components/ProfileModals'
 import { AuthModal } from '@/components/AuthModal'
 import { SurveyModal } from '@/components/SurveyModal'
+import { surveyRolesToFamilies, familyMatch, MANAGER_RX } from '@/lib/taxonomy'
 import { Sidebar } from '@/components/Sidebar'
 
 
@@ -212,7 +213,21 @@ export default function App() {
       })
       // Encuesta: roles que NO quiere ver — filtro negativo gratis.
       const avoidTerms = (state.profile.jobSurvey?.avoid || []).map((a) => a.toLowerCase()).filter(Boolean)
-      const cleaned = avoidTerms.length ? list.filter((j) => !avoidTerms.some((a) => (j.title || '').toLowerCase().includes(a))) : list
+      let cleaned = avoidTerms.length ? list.filter((j) => !avoidTerms.some((a) => (j.title || '').toLowerCase().includes(a))) : list
+      // TAXONOMIA ($0): tus FAMILIAS de rol primero (no palabras exactas);
+      // titulos gerenciales al final si sos Junior. Orden estable dentro de cada grupo.
+      const survey = state.profile.jobSurvey
+      if (survey?.roles?.length) {
+        const fams = surveyRolesToFamilies(survey.roles)
+        const junior = (survey.seniority || '') === 'Junior'
+        const bucket = (j: JobListing) => {
+          const t = j.title || ''
+          const fam = familyMatch(t, fams)
+          const mgr = junior && MANAGER_RX.test(t)
+          return fam && !mgr ? 0 : fam ? 1 : mgr ? 3 : 2
+        }
+        cleaned = cleaned.map((j, i) => [bucket(j), i, j] as const).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(([, , j]) => j)
+      }
       setJobsList(cleaned); setJobsPage(1)
     } catch (e) {
       setJobsError(e instanceof Error ? e.message : 'Failed to load jobs')
@@ -277,6 +292,16 @@ export default function App() {
         if (cacheFresh(j.url)) return false
         return true
       })
+      // TAXONOMIA: con encuesta, a Haiku SOLO van jobs de tus familias de rol
+      // (si hay al menos 20) — se acabo puntuar managers/ventas que no son lo tuyo.
+      let pool = candidates
+      const srv = state.profile.jobSurvey
+      if (srv?.roles?.length) {
+        const fams = surveyRolesToFamilies(srv.roles)
+        const junior = (srv.seniority || '') === 'Junior'
+        const famMatches = candidates.filter((j) => familyMatch(j.title || '', fams) && !(junior && MANAGER_RX.test(j.title || '')))
+        if (famMatches.length >= 20) pool = famMatches
+      }
       // COST ENGINEERING: a FREE lexical pre-rank (profile-word overlap,
       // computed in JS) decides WHICH 100 jobs deserve the paid LLM judgment —
       // instead of paying for whichever 100 arrived first. The LLM then only
@@ -290,7 +315,7 @@ export default function App() {
         for (const w of hay.split(/[^a-záéíóúñ0-9+#.]+/)) { if (w.length >= 4 && profWords.has(w)) s++; if (w.length >= 2 && skillWords.has(w)) s += 3 }
         return s + (j.eligibility === 'latam' ? 8 : j.eligibility === 'worldwide' ? 4 : 0)
       }
-      const capped = candidates.map((j) => [lexScore(j), j] as const).sort((a, b) => b[0] - a[0]).map(([, j]) => j).slice(0, 100)
+      const capped = pool.map((j) => [lexScore(j), j] as const).sort((a, b) => b[0] - a[0]).map(([, j]) => j).slice(0, 100)
       // Small parallel batches of 15: wall time = slowest single batch.
       const CHUNK = 15
       const chunks: JobListing[][] = []
