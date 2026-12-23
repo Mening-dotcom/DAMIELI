@@ -48,6 +48,8 @@ export interface UserProfile {
   languages: Language[]
   skills: string[]
   uploadedCVText: string
+  // Encuesta de onboarding: roles EXACTOS que busca (sin adivinar por keywords)
+  jobSurvey?: { roles: string[]; avoid: string[]; topSkills: string[]; seniority: string; yearsExp: number; modality: string; workType: string; english: string; country: string; minSalaryUSD: number; savedAt: string }
 }
 
 export interface GeneratedCV {

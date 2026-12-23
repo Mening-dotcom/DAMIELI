@@ -12,6 +12,7 @@ import { GenerateTab } from '@/components/GenerateTab'
 import { ProfileTab } from '@/components/ProfileTab'
 import { ProfileModals } from '@/components/ProfileModals'
 import { AuthModal } from '@/components/AuthModal'
+import { SurveyModal } from '@/components/SurveyModal'
 import { Sidebar } from '@/components/Sidebar'
 
 
@@ -41,6 +42,7 @@ export default function App() {
   const [jobsSources, setJobsSources] = useState(0)
   // Remote-friendly starter roles — replaced automatically from the user's
   // profile the first time they open the Jobs tab (see auto-pick effect).
+  const [surveySkip, setSurveySkip] = useState(false)
   const [searchPrefs, setSearchPrefs] = useState({ modality: 'remote', seniority: 'Junior', minSalary: 0, zone: '', keywords: 'customer service, customer support, virtual assistant, data entry, QA tester, IT support', onlyApplyable: true })
   useEffect(() => {
     try {
@@ -158,7 +160,7 @@ export default function App() {
       // the last derivation, ask the AI for fresh role seeds and merge them
       // with whatever the user typed (their words are kept, never replaced).
       const ptext = buildProfileText(state.profile)
-      if (ptext.trim().length > 40) {
+      if (ptext.trim().length > 40 && !state.profile.jobSurvey) { // con encuesta no se adivina (y no gasta IA)
         const h = hashStr(ptext)
         let last: string | null = null
         try { last = window.localStorage.getItem('damieli_profile_roles_hash') } catch { /* ignore */ }
@@ -757,6 +759,20 @@ export default function App() {
       </main>
 
       {/* ── MODALS ── */}
+      {currentUser && !state.profile.jobSurvey && !surveySkip && (
+        <SurveyModal
+          onSkip={() => setSurveySkip(true)}
+          onSave={(s) => {
+            updateProfile({ jobSurvey: s })
+            const prefs = { ...searchPrefs, keywords: s.roles.join(', '), modality: s.modality === 'any' ? '' : s.modality, seniority: s.seniority, minSalary: s.minSalaryUSD || 0 }
+            setSearchPrefs(prefs)
+            try { window.localStorage.setItem('damieli_search_prefs', JSON.stringify(prefs)) } catch { /* ignore */ }
+            setScreen('jobs')
+            loadJobs(prefs)
+          }}
+        />
+      )}
+
       <AuthModal authModal={authModal} setAuthModal={setAuthModal} authEmail={authEmail} setAuthEmail={setAuthEmail} authPassword={authPassword} setAuthPassword={setAuthPassword} authStatus={authStatus} syncStatus={syncStatus} authLoading={authLoading} authRequest={authRequest} />
 
       <ProfileModals modal={modal} setModal={setModal} editIdx={editIdx} profile={state.profile} updateProfile={updateProfile} jobForm={jobForm} setJobForm={setJobForm} eduForm={eduForm} setEduForm={setEduForm} certForm={certForm} setCertForm={setCertForm} langForm={langForm} setLangForm={setLangForm} />
