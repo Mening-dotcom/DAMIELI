@@ -57,6 +57,9 @@ export function JobsTab({ jobsList, jobsLoading, jobsError, jobsSources, matchin
   onImportJobs: (e: React.ChangeEvent<HTMLInputElement>) => void
   onCreateCV: (job: JobListing) => void
 }) {
+          // Vista UNO POR UNO (estilo apply.ai): una carta a la vez, enfocada.
+          const [deck, setDeck] = React.useState<boolean>(() => { try { return window.localStorage.getItem('damieli_deck_mode') !== 'off' } catch { return true } })
+          const [deckIdx, setDeckIdx] = React.useState(0)
           const pagerBtn = (active: boolean): React.CSSProperties => ({ minWidth: 34, padding: '7px 10px', borderRadius: 8, border: '1px solid ' + (active ? '#4f46e5' : '#cbd5e1'), background: active ? '#4f46e5' : '#fff', color: active ? '#fff' : '#0f172a', fontSize: 12, fontWeight: 600, cursor: 'pointer' })
           const statusBtn = (active: boolean): React.CSSProperties => ({ padding: '9px 12px', borderRadius: 10, fontSize: 12, fontWeight: 600, cursor: 'pointer', border: '1px solid ' + (active ? '#4f46e5' : '#dfe4f3'), background: active ? '#eef2ff' : '#fff', color: active ? '#4f46e5' : '#64748b' })
           const statusOf = (j: JobListing) => jobStatusMap[String(j.url || j.title || '')]
@@ -107,6 +110,7 @@ export function JobsTab({ jobsList, jobsLoading, jobsError, jobsSources, matchin
                 <button key={v} onClick={() => { setJobView(v); setJobsPage(1); setExpandedJob(null) }} style={{ padding: '6px 14px', borderRadius: 999, fontSize: 12, fontWeight: 700, cursor: 'pointer', textTransform: 'capitalize', border: '1px solid ' + (jobView === v ? '#4f46e5' : '#dfe4f3'), background: jobView === v ? '#4f46e5' : '#fff', color: jobView === v ? '#fff' : '#475569' }}>{v}</button>
               ))}
               <div style={{ width: 1, height: 20, background: '#dfe4f3', margin: '0 2px' }} />
+              <button onClick={() => { const v = !deck; setDeck(v); try { window.localStorage.setItem('damieli_deck_mode', v ? 'on' : 'off') } catch { /* ignore */ } }} style={{ padding: '6px 14px', borderRadius: 999, fontSize: 12, fontWeight: 700, cursor: 'pointer', border: '1px solid ' + (deck ? '#ec4899' : '#dfe4f3'), background: deck ? '#fdf2f8' : '#fff', color: deck ? '#be185d' : '#475569' }}>{deck ? '🃏 Uno por uno' : '≡ Lista'}</button>
               <button
                 onClick={() => { const next = { ...searchPrefs, onlyApplyable: !searchPrefs.onlyApplyable }; setSearchPrefs(next); setJobsPage(1); try { window.localStorage.setItem('damieli_search_prefs', JSON.stringify(next)) } catch { /* ignore */ } }}
                 title="Hide jobs that require US work authorization. Turn off if you can legally work in the US."
@@ -128,6 +132,45 @@ export function JobsTab({ jobsList, jobsLoading, jobsError, jobsSources, matchin
                 Smart match running — batch {matchProgress}. Scores appear on each job as they finish; the list re-sorts by best fit when done.
               </div>
             )}
+            {deck && jobView === 'all' && !jobsLoading ? (() => {
+              const i = Math.min(deckIdx, Math.max(0, viewed.length - 1))
+              const job = viewed[i]
+              if (!job) return <p style={{ color: '#64748b', textAlign: 'center' }}>No hay más trabajos con tus filtros — ajustá la encuesta en Settings o dale ↻ Refresh.</p>
+              const goNext = () => setDeckIdx(Math.min(i + 1, Math.max(0, viewed.length - 1)))
+              const goPrev = () => setDeckIdx(Math.max(0, i - 1))
+              const navBtn: React.CSSProperties = { padding: '9px 16px', borderRadius: 10, border: '1px solid #cbd5e1', background: '#fff', color: '#334155', fontSize: 13, fontWeight: 600, cursor: 'pointer' }
+              return (
+                <div style={{ maxWidth: 680, margin: '0 auto' }}>
+                  <div style={{ textAlign: 'center', fontSize: 12, fontWeight: 700, color: '#64748b', marginBottom: 10 }}>{i + 1} de {viewed.length}</div>
+                  <div style={{ border: '1px solid rgba(0,0,0,0.08)', borderRadius: 16, padding: 22, background: '#fff', boxShadow: '0 10px 34px rgba(15,23,42,0.10)' }}>
+                    <div style={{ fontWeight: 800, fontSize: 19, color: '#0f172a', fontFamily: 'Syne' }}>{job.title}</div>
+                    <div style={{ color: '#64748b', fontSize: 14, marginTop: 2 }}>{job.company} · <span style={{ textTransform: 'capitalize' }}>{job.source}</span></div>
+                    {typeof job.score === 'number' && <ScoreBadge score={job.score} reason={job.reason} />}
+                    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10 }}>
+                      <EligibilityBadge aiEligible={job.aiEligible} aiEligReason={job.aiEligReason} eligibility={job.eligibility} />
+                      {applyPlatform(job.url) && <span style={{ fontSize: 11, fontWeight: 700, padding: '3px 9px', borderRadius: 999, background: '#f3e8ff', color: '#6d28d9' }}>⚡ Direct · {applyPlatform(job.url)}</span>}
+                      {[job.remoteType, job.location, job.salaryText].filter(Boolean).map((tag, k) => (
+                        <span key={k} style={{ fontSize: 11, padding: '3px 9px', borderRadius: 999, background: 'rgba(0,0,0,0.06)', color: '#334155' }}>{tag}</span>
+                      ))}
+                    </div>
+                    <div style={{ marginTop: 14, fontSize: 13, color: '#334155', lineHeight: 1.55, whiteSpace: 'pre-wrap', maxHeight: 240, overflow: 'auto', borderTop: '1px solid #eef2f7', paddingTop: 12 }}>
+                      {job.description ? String(job.description).slice(0, 2500) : 'Sin descripción — abrila con Open & Apply.'}
+                    </div>
+                    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 16 }}>
+                      <button onClick={() => { markJob(job, 'hidden') }} style={{ padding: '10px 16px', borderRadius: 10, border: '1px solid #fecaca', background: '#fff', color: '#b91c1c', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>🚫 Descartar</button>
+                      <button onClick={() => { markJob(job, 'saved'); goNext() }} style={statusBtn(statusOf(job) === 'saved')}>{statusOf(job) === 'saved' ? '★ Saved' : '☆ Guardar'}</button>
+                      <PrepApplyButton job={job} />
+                      <button onClick={() => onCreateCV(job)} style={primaryBtnStyle}>Create CV →</button>
+                      <a href={job.url} target="_blank" rel="noopener noreferrer" style={{ padding: '10px 14px', borderRadius: 10, background: '#f1f5f9', color: '#0f172a', border: '1px solid #e2e8f0', fontSize: 13, fontWeight: 600, textDecoration: 'none' }}>Open &amp; Apply →</a>
+                    </div>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 14 }}>
+                    <button onClick={goPrev} disabled={i === 0} style={{ ...navBtn, opacity: i === 0 ? 0.4 : 1 }}>‹ Anterior</button>
+                    <button onClick={goNext} disabled={i >= viewed.length - 1} style={{ ...navBtn, opacity: i >= viewed.length - 1 ? 0.4 : 1 }}>Siguiente ›</button>
+                  </div>
+                </div>
+              )
+            })() : (<>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               {pageJobs.map((job, i) => {
                 const idx = (page - 1) * JOBS_PER_PAGE + i
@@ -175,6 +218,7 @@ export function JobsTab({ jobsList, jobsLoading, jobsError, jobsSources, matchin
                 <button onClick={() => { setJobsPage(Math.min(totalPages, page + 1)); setExpandedJob(null) }} disabled={page === totalPages} style={pagerBtn(false)}>Next ›</button>
               </div>
             )}
+            </>)}
           </div>
           )
 }
