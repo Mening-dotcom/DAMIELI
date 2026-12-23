@@ -197,7 +197,13 @@ export async function aggregateJobs(filters: AggregateFilters): Promise<{ jobs: 
   // Applyable-from-Costa-Rica first, newest within each group — BEFORE the cap,
   // so country-restricted jobs never crowd eligible ones out of the 400.
   const rank: Record<string, number> = { latam: 0, worldwide: 1, unknown: 2, us_only: 3, restricted: 4 }
+  // Personalización server-side GRATIS: los jobs cuyo título matchea los roles
+  // del usuario van primero, para que el tope de 800 nunca descarte lo relevante.
+  const roleRx = roleTerms.length ? new RegExp(roleTerms.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'i') : null
+  const roleHit = (j: { title: string }) => (roleRx && roleRx.test(j.title) ? 0 : 1)
   jobs.sort((a, b) => {
+    const h = roleHit(a) - roleHit(b)
+    if (h !== 0) return h
     const r = (rank[a.eligibility || 'unknown'] ?? 2) - (rank[b.eligibility || 'unknown'] ?? 2)
     if (r !== 0) return r
     return String(b.postedAt || '').localeCompare(String(a.postedAt || ''))

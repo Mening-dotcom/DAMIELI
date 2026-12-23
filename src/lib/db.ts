@@ -182,7 +182,7 @@ export async function upsertJobPool(jobs: PoolJob[]): Promise<void> {
   }
 }
 
-export async function getPoolJobs(maxAgeDays = 30, limit = 1500): Promise<PoolJob[]> {
+export async function getPoolJobs(maxAgeDays = 30, limit = 4000): Promise<PoolJob[]> {
   try {
     const cutoff = new Date(Date.now() - maxAgeDays * 864e5).toISOString()
     const { data, error } = await db().from('job_pool').select('*').gte('lastSeen', cutoff).order('lastSeen', { ascending: false }).limit(limit)
