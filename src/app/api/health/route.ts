@@ -25,7 +25,7 @@ async function harvestAllowed(req: NextRequest): Promise<boolean> {
 // live job into the accumulating pool, then stale rows (>30 days unseen) are
 // pruned — the pool grows daily even if no user refreshes.
 export const dynamic = 'force-dynamic'
-export const maxDuration = 60
+export const maxDuration = 300 // harvest barre ~240 tableros
 
 const HARVEST_ROLES = ['customer support', 'technical support', 'interpreter', 'medical biller', 'collections specialist', 'qa tester', 'developer', 'virtual assistant', 'data entry', 'sales development']
 

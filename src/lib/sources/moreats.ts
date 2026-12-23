@@ -8,7 +8,9 @@ import { stripHtml } from './util'
 // Live-verified org slugs (API responds with jobs).
 export const ASHBY_ORGS = ['sierra', 'cohere', 'elevenlabs', 'supabase', 'lovable', 'vanta', 'modal', 'replit', 'openart', 'linear', 'posthog', 'runway',
   // Dec 2026 expansion — all live-verified:
-  'cognition', 'langchain', 'temporal', 'decagon', 'n8n', 'exa', 'render', 'dust', 'anyscale', 'warp', 'character', 'firecrawl', 'infisical', 'pinecone', 'resend', 'railway', 'llamaindex', 'mintlify', 'poolside', 'inngest', 'clerk', 'knock', 'weaviate', 'relevanceai', 'notion', 'zapier', 'plaid', 'ramp']
+  'cognition', 'langchain', 'temporal', 'decagon', 'n8n', 'exa', 'render', 'dust', 'anyscale', 'warp', 'character', 'firecrawl', 'infisical', 'pinecone', 'resend', 'railway', 'llamaindex', 'mintlify', 'poolside', 'inngest', 'clerk', 'knock', 'weaviate', 'relevanceai', 'notion', 'zapier', 'plaid', 'ramp',
+  // Dec 2026 mega expansion (live-verificados):
+  'circle','alchemy','paxos','belvo','docker','snyk','influxdata','redis','airbyte','prefect','astronomer','clickhouse','percona','fullstory','hightouch','amplitude','vultr','midjourney','perplexity','synthesia','roboflow','encord','deepgram','runpod','cerebras','baseten','lambda','fireworks','clickup','thinkific','paddle','gainsight','iterable','merge','persona','gorgias','nylas','chilipiper','trulioo','helpscout','close','socure','buffer','1password','surfshark','addi','voodoo','supercell','patreon','substack','quora','alma','headway','eightsleep','whoop','babbel','preply','cambly','uniswap']
 export const SMARTRECRUITERS_CR = ['Sutherland', 'Experian', 'Alorica', 'TTEC']
 
 export async function fetchAshbyJobs(org: string): Promise<NormalizedJob[]> {

@@ -16,8 +16,10 @@ const LEVER_BOARDS = ['kavak']
 // accumulate in the job pool. ~6,000 postings across these boards.
 export const MEGA_GREENHOUSE = ['anthropic', 'openai', 'stripe', 'databricks', 'cloudflare', 'mongodb', 'datadog', 'elastic', 'canonical', 'brex', 'coinbase', 'roblox', 'affirm', 'airbnb', 'robinhood', 'reddit', 'scaleai', 'pinterest', 'figma', 'intercom', 'asana', 'instacart', 'gusto', 'vercel', 'dropbox', 'duolingo', 'twitch', 'discord',
   // Dec 2026 expansion — all live-verified:
-  'okta', 'samsara', 'adyen', 'flexport', 'fivetran', 'mozilla', 'grafanalabs', 'klaviyo', 'epicgames', 'ripple', 'twilio', 'tailscale', 'faire', 'mercury', 'monzo', 'bitgo', 'pagerduty', 'fastly', 'proton', 'newrelic', 'launchdarkly', 'turing', 'algolia', 'gocardless', 'squarespace', 'wise', 'buildkite', 'wikimedia', 'circleci', 'brave', 'consensys', 'airtable', 'cockroachlabs', 'planetscale', 'khanacademy', 'lattice', 'netlify', 'upwork', 'calm', 'nubank', 'remotecom', 'chime']
-export const MEGA_LEVER = ['spotify', 'palantir', 'veeva', 'outreach', 'ro', 'dlocal']
+  'okta', 'samsara', 'adyen', 'flexport', 'fivetran', 'mozilla', 'grafanalabs', 'klaviyo', 'epicgames', 'ripple', 'twilio', 'tailscale', 'faire', 'mercury', 'monzo', 'bitgo', 'pagerduty', 'fastly', 'proton', 'newrelic', 'launchdarkly', 'turing', 'algolia', 'gocardless', 'squarespace', 'wise', 'buildkite', 'wikimedia', 'circleci', 'brave', 'consensys', 'airtable', 'cockroachlabs', 'planetscale', 'khanacademy', 'lattice', 'netlify', 'upwork', 'calm', 'nubank', 'remotecom', 'chime',
+  // Dec 2026 mega expansion (415 slugs probados en vivo):
+  'blockchain','gemini','n26','bitpanda','jetbrains','yugabyte','starburst','neo4j','singlestore','mixpanel','porter','wasabi','backblaze','descript','assemblyai','labelbox','voxel51','togetherai','lightningai','smartsheet','wrike','fastspring','pendo','ghost','customerio','attentive','braze','postscript','alloy','calendly','jumio','veriff','lastpass','bitwarden','dashlane','quintoandar','stone','incode','bold','riotgames','scopely','modernhealth','oura','udacity','coreweave','vast','osmosis','sei','galaxy','grayscale']
+export const MEGA_LEVER = ['spotify', 'palantir', 'veeva', 'outreach', 'ro', 'dlocal', 'moonpay', 'yuno', 'xepelin', 'fintual', 'logrocket', 'neon', 'fly', 'porter', 'finch', 'alloy', 'twingate', 'zerotier', 'toku', 'brilliant']
 const APPLYABLE_LOC = /remote|anywhere|worldwide|global|latin ?america|latam|costa rica|americas|virtual/i
 
 async function fetchGreenhouse(slug: string, withContent = true): Promise<NormalizedJob[]> {
