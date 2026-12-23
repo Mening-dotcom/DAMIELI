@@ -91,10 +91,10 @@ export function JobsTab({ jobsList, jobsLoading, jobsError, jobsSources, matchin
                     ? 'Searching…'
                     : jobsError
                       ? <span style={{ color: '#ef4444' }}>Error: {jobsError}</span>
-                      : <><strong>{viewed.length}</strong> {jobView === 'all' ? 'you can apply to' : jobView} — from <strong>{jobsSources}</strong> sites.{jobView === 'all' && hiddenUsOnly > 0 ? ` ${hiddenUsOnly} US-only tucked away.` : ''} Hit <strong>⭐ Smart match</strong> to rank by fit.</>}
+                      : <><strong>{viewed.length}</strong> {jobView === 'all' ? 'you can apply to' : jobView} — from <strong>{jobsSources}</strong> sites.{jobView === 'all' && hiddenUsOnly > 0 ? ` ${hiddenUsOnly} US-only tucked away.` : ''} {deck && jobView === 'all' ? <>Decidí cada uno: <strong>✗ descartar</strong> o <strong>⚡ aplicar</strong> — lo decidido no vuelve.</> : <>Hit <strong>⭐ Smart match</strong> to rank by fit.</>}</>}
                 </p>
               </div>
-              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              {!(deck && jobView === 'all') && <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                 <button onClick={scoreMatches} disabled={matching || jobsLoading || !jobsList.length} style={{ ...primaryBtnStyle, background: 'linear-gradient(135deg,#6366f1,#8b5cf6)', color: '#fff', boxShadow: 'none', opacity: matching || jobsLoading || !jobsList.length ? 0.6 : 1 }}>{matching ? `⏳ Matching… ${matchProgress}` : '⭐ Smart match'}</button>
                 <button onClick={() => loadJobs()} disabled={jobsLoading || matching} style={{ ...primaryBtnStyle, opacity: jobsLoading || matching ? 0.6 : 1 }}>↻ Refresh</button>
                 <button onClick={exportApplyList} disabled={!jobsList.length || matching} title="Download your Saved jobs as jobs.json for the Apply Assistant" style={{ ...primaryBtnStyle, background: '#fff', color: '#4f46e5', border: '1px solid #c7d2fe', boxShadow: 'none', opacity: !jobsList.length || matching ? 0.6 : 1 }}>⤓ Export apply list</button>
@@ -102,7 +102,7 @@ export function JobsTab({ jobsList, jobsLoading, jobsError, jobsSources, matchin
                   ⤒ Import CR jobs
                   <input type="file" accept=".json,application/json" style={{ display: 'none' }} onChange={onImportJobs} disabled={matching} />
                 </label>
-              </div>
+              </div>}
             </div>
 
             <div style={{ display: 'flex', gap: 8, marginBottom: 12, flexWrap: 'wrap', alignItems: 'center' }}>
@@ -133,17 +133,18 @@ export function JobsTab({ jobsList, jobsLoading, jobsError, jobsSources, matchin
               </div>
             )}
             {deck && jobView === 'all' && !jobsLoading ? (() => {
-              const i = Math.min(deckIdx, Math.max(0, viewed.length - 1))
-              const job = viewed[i]
+              const deckJobs = viewed.filter((j) => !statusOf(j)) // solo sin decidir
+              const i = Math.min(deckIdx, Math.max(0, deckJobs.length - 1))
+              const job = deckJobs[i]
               if (!job) return <p style={{ color: '#64748b', textAlign: 'center' }}>No hay más trabajos con tus filtros — ajustá la encuesta en Settings o dale ↻ Refresh.</p>
-              const goNext = () => setDeckIdx(Math.min(i + 1, Math.max(0, viewed.length - 1)))
+              const goNext = () => setDeckIdx(Math.min(i + 1, Math.max(0, deckJobs.length - 1)))
               const goPrev = () => setDeckIdx(Math.max(0, i - 1))
               const navBtn: React.CSSProperties = { padding: '9px 16px', borderRadius: 10, border: '1px solid #cbd5e1', background: '#fff', color: '#334155', fontSize: 13, fontWeight: 600, cursor: 'pointer' }
               return (
                 <div style={{ maxWidth: 680, margin: '0 auto' }}>
-                  <div style={{ textAlign: 'center', fontSize: 12, fontWeight: 700, color: '#64748b', marginBottom: 6 }}>{i + 1} de {viewed.length}{i > 0 && i % 10 === 0 ? ' · 🔥 ¡' + i + ' revisados, seguí así!' : ''}</div>
+                  <div style={{ textAlign: 'center', fontSize: 12, fontWeight: 700, color: '#64748b', marginBottom: 6 }}>{i + 1} de {deckJobs.length}{i > 0 && i % 10 === 0 ? ' · 🔥 ¡' + i + ' revisados, seguí así!' : ''}</div>
                   <div style={{ height: 5, borderRadius: 999, background: '#eef2f7', marginBottom: 12, overflow: 'hidden' }}>
-                    <div style={{ height: '100%', width: `${Math.round(((i + 1) / Math.max(1, viewed.length)) * 100)}%`, background: 'linear-gradient(90deg,#4f46e5,#ec4899)', borderRadius: 999, transition: 'width 0.25s ease' }} />
+                    <div style={{ height: '100%', width: `${Math.round(((i + 1) / Math.max(1, deckJobs.length)) * 100)}%`, background: 'linear-gradient(90deg,#4f46e5,#ec4899)', borderRadius: 999, transition: 'width 0.25s ease' }} />
                   </div>
                   <div style={{ border: '1px solid rgba(0,0,0,0.08)', borderRadius: 16, padding: 22, background: '#fff', boxShadow: '0 10px 34px rgba(15,23,42,0.10)' }}>
                     <div style={{ fontWeight: 800, fontSize: 19, color: '#0f172a', fontFamily: 'Syne' }}>{job.title}</div>
@@ -174,7 +175,7 @@ export function JobsTab({ jobsList, jobsLoading, jobsError, jobsSources, matchin
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 14 }}>
                     <button onClick={goPrev} disabled={i === 0} style={{ ...navBtn, opacity: i === 0 ? 0.4 : 1 }}>‹ Anterior</button>
-                    <button onClick={goNext} disabled={i >= viewed.length - 1} style={{ ...navBtn, opacity: i >= viewed.length - 1 ? 0.4 : 1 }}>Siguiente ›</button>
+                    <button onClick={goNext} disabled={i >= deckJobs.length - 1} style={{ ...navBtn, opacity: i >= deckJobs.length - 1 ? 0.4 : 1 }}>Saltar por ahora ›</button>
                   </div>
                 </div>
               )
