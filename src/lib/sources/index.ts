@@ -26,7 +26,8 @@ const LATAM_SOURCES = new Set(['getonbrd', 'mentorhood', 'amazon', 'computrabajo
 export type AggregateFilters = { locationType?: string; seniority?: string; roles?: string[]; deep?: boolean }
 
 const PER_SOURCE_TIMEOUT_MS = 9000
-const MAX_RESULTS = 800
+const MAX_RESULTS = 800            // busqueda normal
+const MAX_RESULTS_DEEP = 4000      // harvest diario: que quepan los ~240 tableros
 
 function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
   return Promise.race([
@@ -202,5 +203,5 @@ export async function aggregateJobs(filters: AggregateFilters): Promise<{ jobs: 
     return String(b.postedAt || '').localeCompare(String(a.postedAt || ''))
   })
 
-  return { jobs: jobs.slice(0, MAX_RESULTS), sourceErrors, sources }
+  return { jobs: jobs.slice(0, filters.deep ? MAX_RESULTS_DEEP : MAX_RESULTS), sourceErrors, sources }
 }
