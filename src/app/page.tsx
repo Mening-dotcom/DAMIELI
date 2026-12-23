@@ -210,7 +210,10 @@ export default function App() {
         const c = cache[j.url]
         return c && Date.now() - c.at < MATCH_CACHE_TTL ? { ...j, score: c.score, reason: c.reason, aiEligible: c.aiEligible, aiEligReason: c.aiEligReason } : j
       })
-      setJobsList(list); setJobsPage(1)
+      // Encuesta: roles que NO quiere ver — filtro negativo gratis.
+      const avoidTerms = (state.profile.jobSurvey?.avoid || []).map((a) => a.toLowerCase()).filter(Boolean)
+      const cleaned = avoidTerms.length ? list.filter((j) => !avoidTerms.some((a) => (j.title || '').toLowerCase().includes(a))) : list
+      setJobsList(cleaned); setJobsPage(1)
     } catch (e) {
       setJobsError(e instanceof Error ? e.message : 'Failed to load jobs')
     } finally {
@@ -279,10 +282,12 @@ export default function App() {
       // instead of paying for whichever 100 arrived first. The LLM then only
       // refines an already-relevant shortlist.
       const profWords = new Set(fullProfile.toLowerCase().split(/[^a-záéíóúñ0-9+#.]+/).filter((w) => w.length >= 4))
+      // Skills top de la encuesta pesan x3 en el pre-rank gratis (sql, sap, etc. cuentan aunque sean cortas)
+      const skillWords = new Set((state.profile.jobSurvey?.topSkills || []).flatMap((s) => s.toLowerCase().split(/[^a-záéíóúñ0-9+#.]+/)).filter((w) => w.length >= 2))
       const lexScore = (j: JobListing) => {
         const hay = (j.title + ' ' + j.description.slice(0, 1500)).toLowerCase()
         let s = 0
-        for (const w of hay.split(/[^a-záéíóúñ0-9+#.]+/)) if (w.length >= 4 && profWords.has(w)) s++
+        for (const w of hay.split(/[^a-záéíóúñ0-9+#.]+/)) { if (w.length >= 4 && profWords.has(w)) s++; if (w.length >= 2 && skillWords.has(w)) s += 3 }
         return s + (j.eligibility === 'latam' ? 8 : j.eligibility === 'worldwide' ? 4 : 0)
       }
       const capped = candidates.map((j) => [lexScore(j), j] as const).sort((a, b) => b[0] - a[0]).map(([, j]) => j).slice(0, 100)
