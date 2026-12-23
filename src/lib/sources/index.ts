@@ -202,10 +202,12 @@ export async function aggregateJobs(filters: AggregateFilters): Promise<{ jobs: 
   const roleRx = roleTerms.length ? new RegExp(roleTerms.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'i') : null
   const roleHit = (j: { title: string }) => (roleRx && roleRx.test(j.title) ? 0 : 1)
   jobs.sort((a, b) => {
-    const h = roleHit(a) - roleHit(b)
-    if (h !== 0) return h
+    // 1) aplicable desde CR SIEMPRE manda (us_only nunca desplaza a latam);
+    // 2) dentro del grupo, los roles del usuario primero; 3) mas nuevo primero.
     const r = (rank[a.eligibility || 'unknown'] ?? 2) - (rank[b.eligibility || 'unknown'] ?? 2)
     if (r !== 0) return r
+    const h = roleHit(a) - roleHit(b)
+    if (h !== 0) return h
     return String(b.postedAt || '').localeCompare(String(a.postedAt || ''))
   })
 
