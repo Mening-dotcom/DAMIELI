@@ -141,14 +141,22 @@ export function JobsTab({ jobsList, jobsLoading, jobsError, jobsSources, matchin
               const navBtn: React.CSSProperties = { padding: '9px 16px', borderRadius: 10, border: '1px solid #cbd5e1', background: '#fff', color: '#334155', fontSize: 13, fontWeight: 600, cursor: 'pointer' }
               return (
                 <div style={{ maxWidth: 680, margin: '0 auto' }}>
-                  <div style={{ textAlign: 'center', fontSize: 12, fontWeight: 700, color: '#64748b', marginBottom: 10 }}>{i + 1} de {viewed.length}</div>
+                  <div style={{ textAlign: 'center', fontSize: 12, fontWeight: 700, color: '#64748b', marginBottom: 6 }}>{i + 1} de {viewed.length}{i > 0 && i % 10 === 0 ? ' · 🔥 ¡' + i + ' revisados, seguí así!' : ''}</div>
+                  <div style={{ height: 5, borderRadius: 999, background: '#eef2f7', marginBottom: 12, overflow: 'hidden' }}>
+                    <div style={{ height: '100%', width: `${Math.round(((i + 1) / Math.max(1, viewed.length)) * 100)}%`, background: 'linear-gradient(90deg,#4f46e5,#ec4899)', borderRadius: 999, transition: 'width 0.25s ease' }} />
+                  </div>
                   <div style={{ border: '1px solid rgba(0,0,0,0.08)', borderRadius: 16, padding: 22, background: '#fff', boxShadow: '0 10px 34px rgba(15,23,42,0.10)' }}>
                     <div style={{ fontWeight: 800, fontSize: 19, color: '#0f172a', fontFamily: 'Syne' }}>{job.title}</div>
                     <div style={{ color: '#64748b', fontSize: 14, marginTop: 2 }}>{job.company} · <span style={{ textTransform: 'capitalize' }}>{job.source}</span></div>
                     {typeof job.score === 'number' && <ScoreBadge score={job.score} reason={job.reason} />}
                     <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10 }}>
                       <EligibilityBadge aiEligible={job.aiEligible} aiEligReason={job.aiEligReason} eligibility={job.eligibility} />
-                      {applyPlatform(job.url) && <span style={{ fontSize: 11, fontWeight: 700, padding: '3px 9px', borderRadius: 999, background: '#f3e8ff', color: '#6d28d9' }}>⚡ Direct · {applyPlatform(job.url)}</span>}
+                      {isOneClickApply(job.url)
+                        ? <span style={{ fontSize: 11, fontWeight: 800, padding: '3px 10px', borderRadius: 999, background: '#dcfce7', color: '#15803d' }}>⚡ Easy apply — DAMIELI llena el formulario</span>
+                        : applyPlatform(job.url)
+                          ? <span style={{ fontSize: 11, fontWeight: 700, padding: '3px 10px', borderRadius: 999, background: '#fef3c7', color: '#b45309' }}>🔑 Directo, pide cuenta · {applyPlatform(job.url)}</span>
+                          : <span style={{ fontSize: 11, fontWeight: 700, padding: '3px 10px', borderRadius: 999, background: '#e2e8f0', color: '#475569' }}>🌐 Se aplica en el sitio</span>}
+                      {job.postedAt && (() => { const d = Math.floor((Date.now() - new Date(job.postedAt).getTime()) / 864e5); return isNaN(d) ? null : <span style={{ fontSize: 11, padding: '3px 9px', borderRadius: 999, background: 'rgba(0,0,0,0.06)', color: '#334155' }}>{d <= 0 ? 'hoy' : d === 1 ? 'ayer' : `hace ${d} días`}</span> })()}
                       {[job.remoteType, job.location, job.salaryText].filter(Boolean).map((tag, k) => (
                         <span key={k} style={{ fontSize: 11, padding: '3px 9px', borderRadius: 999, background: 'rgba(0,0,0,0.06)', color: '#334155' }}>{tag}</span>
                       ))}
