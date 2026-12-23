@@ -65,6 +65,12 @@ export function inferEligibility(location: string, description: string, source: 
   if (source === 'mentorhood' || source === 'getonbrd' || source === 'computrabajo') return 'latam'
   const loc = String(location || '').toLowerCase().trim()
   const text = (loc + ' ' + String(description || '')).toLowerCase()
+  // "Remote, Brazil" / "Colombia, Remote" = remoto PERO solo para ese pais.
+  // Si la ubicacion nombra paises especificos, ninguno es Costa Rica y no dice
+  // LATAM/Americas/worldwide, desde CR no se puede aplicar -> restricted.
+  const FOREIGN_COUNTRY = /\b(brazil|brasil|mexico|m\u00e9xico|argentina|colombia|chile|peru|per\u00fa|uruguay|paraguay|bolivia|ecuador|venezuela|guatemala|honduras|salvador|nicaragua|panama|panam\u00e1|dominican|canada|united kingdom|\buk\b|england|scotland|germany|deutschland|france|spain|espa\u00f1a|portugal|poland|netherlands|belgium|ireland|italy|romania|hungary|czech|slovakia|bulgaria|greece|austria|switzerland|sweden|norway|denmark|finland|estonia|latvia|lithuania|ukraine|serbia|croatia|india|philippines|pakistan|bangladesh|sri lanka|nepal|nigeria|kenya|ghana|egypt|morocco|south africa|australia|new zealand|japan|china|taiwan|hong kong|singapore|malaysia|thailand|vietnam|indonesia|korea|turkey|israel|uae|dubai|saudi|qatar)\b/
+  const WIDE_OK = /costa rica|latin ?america|latam|americas|south america|central america|worldwide|anywhere|global|international/
+  if (FOREIGN_COUNTRY.test(loc) && !WIDE_OK.test(loc)) return 'restricted'
   if (LATAM_HINTS.test(text)) return 'latam'
   if (WORLDWIDE_HINTS.test(text)) return 'worldwide'
   if (US_ONLY_HINTS.test(text)) return 'us_only'
