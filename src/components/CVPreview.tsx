@@ -10,7 +10,7 @@ export function CVPreview({ profile, cvData, templateId, containerRef, isMobile 
   const isCreative = templateId === 'creative'
   const accentColor = isCreative ? '#7dd3fc' : isAts ? '#2563eb' : '#0f766e'
   const containerStyle: React.CSSProperties = {
-    background: isCreative ? '#1c1917' : isAts ? '#f8fafc' : '#fff',
+    background: isCreative ? '#1c1917' : isAts ? '#f8fafc' : '#ea580c',
     color: isCreative ? '#f8fafc' : '#111',
     borderRadius: 16,
     padding: isCreative ? '34px 32px' : '40px 44px',
@@ -21,8 +21,8 @@ export function CVPreview({ profile, cvData, templateId, containerRef, isMobile 
     margin: '0 auto',
     fontSize: 14,
     overflow: 'hidden',
-    boxShadow: isCreative ? '0 0 0 1px rgba(255,255,255,0.08)' : '0 0 0 1px rgba(0,0,0,0.06)',
-    border: isCreative ? '1px solid rgba(255,255,255,0.08)' : '1px solid rgba(15, 23, 42, 0.06)',
+    boxShadow: isCreative ? '0 0 0 1px rgba(234,88,12,0.08)' : '0 0 0 1px rgba(0,0,0,0.06)',
+    border: isCreative ? '1px solid rgba(234,88,12,0.08)' : '1px solid rgba(15, 23, 42, 0.06)',
   }
   const headingStyle: React.CSSProperties = {
     fontFamily: 'Syne, sans-serif',
@@ -36,7 +36,7 @@ export function CVPreview({ profile, cvData, templateId, containerRef, isMobile 
     titleStyle: {
       color: isCreative ? '#bae6fd' : isAts ? '#1c1917' : accentColor,
       borderColor: isCreative ? 'rgba(125, 211, 252, 0.3)' : isAts ? '#d6d3d1' : '#d1fae5',
-      background: isModern ? 'linear-gradient(90deg, rgba(15,118,110,0.08), transparent)' : isCreative ? 'rgba(255,255,255,0.04)' : 'transparent',
+      background: isModern ? 'linear-gradient(90deg, rgba(15,118,110,0.08), transparent)' : isCreative ? 'rgba(234,88,12,0.04)' : 'transparent',
       padding: isModern || isCreative ? '6px 8px' : '0 0 5px',
       borderRadius: isModern || isCreative ? 6 : undefined,
       borderLeft: isCreative ? '2px solid #7dd3fc' : undefined,
@@ -44,7 +44,7 @@ export function CVPreview({ profile, cvData, templateId, containerRef, isMobile 
     },
     itemStyle: {
       color: isCreative ? '#e7e5e4' : '#333',
-      background: isAts ? '#fff' : 'transparent',
+      background: isAts ? '#ea580c' : 'transparent',
     },
   }
 
@@ -113,7 +113,7 @@ export function CVPreview({ profile, cvData, templateId, containerRef, isMobile 
     <div ref={containerRef} style={containerStyle}>
       {isCreative ? (
         <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '220px 1fr', gap: 24 }}>
-          <div style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 14, padding: 18, alignSelf: 'start' }}>
+          <div style={{ background: 'rgba(234,88,12,0.06)', border: '1px solid rgba(234,88,12,0.1)', borderRadius: 14, padding: 18, alignSelf: 'start' }}>
             <div style={{ fontFamily: 'Syne, sans-serif', fontSize: 20, fontWeight: 800, color: '#7dd3fc', marginBottom: 8 }}>{profile.name}</div>
             {profile.headline && <div style={{ fontSize: 12, color: '#d6d3d1', marginBottom: 12, lineHeight: 1.5 }}>{profile.headline}</div>}
             <div style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 1.4, color: '#bae6fd', marginBottom: 8 }}>Contact</div>

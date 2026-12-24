@@ -21,15 +21,15 @@ export function ProfileTab({ profile, updateProfile, skillInput, setSkillInput, 
   return (
           <div className="fade-in">
             <div style={{ marginBottom: 24 }}>
-              <h1 style={{ fontSize: 26, fontWeight: 800, letterSpacing: -0.5, marginBottom: 4, color: '#7c2d12' }}>My Profile</h1>
-              <p style={{ color: '#7c2d12', fontSize: 13 }}>The richer your profile, the better every generated CV will be. Add your experience, skills, and projects.</p>
+              <h1 style={{ fontSize: 26, fontWeight: 800, letterSpacing: -0.5, marginBottom: 4, color: '#ffedd5' }}>My Profile</h1>
+              <p style={{ color: '#ffedd5', fontSize: 13 }}>The richer your profile, the better every generated CV will be. Add your experience, skills, and projects.</p>
             </div>
 
             {/* Upload CV */}
             <div style={{ background: 'rgba(95,184,255,0.05)', border: '1px solid rgba(95,184,255,0.2)', borderRadius: 12, padding: '14px 20px', marginBottom: 20, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <div>
-                <div style={{ fontFamily: 'Syne', fontSize: 13, fontWeight: 700, color: '#7c2d12' }}>Upload existing CV</div>
-                <div style={{ fontSize: 12, color: '#7c2d12', marginTop: 2 }}>
+                <div style={{ fontFamily: 'Syne', fontSize: 13, fontWeight: 700, color: '#ffedd5' }}>Upload existing CV</div>
+                <div style={{ fontSize: 12, color: '#ffedd5', marginTop: 2 }}>
                   {profile.uploadedCVText ? '✓ CV text loaded — the generator will use this as additional context' : 'Import your existing CV (.txt) to provide more context'}
                 </div>
               </div>
