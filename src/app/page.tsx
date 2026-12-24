@@ -735,6 +735,20 @@ export default function App() {
     setGenerating(false)
   }
 
+  // Create CV desde el deck: los jobs del pool vienen SIN descripción (harvest
+  // title-only). Este helper la trae al vuelo del ATS público — gratis, sin IA.
+  async function openCreateCV(job: JobListing) {
+    setJobCompany(job.company || ''); setJobRole(job.title || ''); setJobUrl(job.url || '')
+    setScreen('generate')
+    if (job.description && job.description.trim().length > 60) { setJobText(job.description); return }
+    setJobText('Cargando la descripción del puesto…')
+    try {
+      const r = await fetch('/api/job-detail?url=' + encodeURIComponent(job.url), { credentials: 'include' })
+      const d = await r.json()
+      setJobText(d && d.description ? d.description : '')
+    } catch { setJobText('') }
+  }
+
   // ── CV text ──
   const buildRawText = (cv: GeneratedCV) => {
     const templateId = resolveTemplateId(cv.templateId || selectedTemplate || state.templateId || 'modern')
@@ -785,7 +799,7 @@ export default function App() {
         {/* ── HISTORY ── */}
         {/* ── JOBS ── */}
         {screen === 'jobs' && (
-          <JobsTab jobsList={jobsList} jobsLoading={jobsLoading} jobsError={jobsError} jobsSources={jobsSources} matching={matching} matchProgress={matchProgress} jobsPage={jobsPage} setJobsPage={setJobsPage} expandedJob={expandedJob} setExpandedJob={setExpandedJob} jobView={jobView} setJobView={setJobView} jobStatusMap={jobStatusMap} markJob={markJob} searchPrefs={searchPrefs} setSearchPrefs={setSearchPrefs} loadJobs={() => loadJobs()} scoreMatches={scoreMatches} exportApplyList={exportApplyList} onImportJobs={importCrJobs} onCreateCV={(job) => { setJobText(job.description || ''); setJobCompany(job.company || ''); setJobRole(job.title || ''); setJobUrl(job.url || ''); setScreen('generate') }} />
+          <JobsTab jobsList={jobsList} jobsLoading={jobsLoading} jobsError={jobsError} jobsSources={jobsSources} matching={matching} matchProgress={matchProgress} jobsPage={jobsPage} setJobsPage={setJobsPage} expandedJob={expandedJob} setExpandedJob={setExpandedJob} jobView={jobView} setJobView={setJobView} jobStatusMap={jobStatusMap} markJob={markJob} searchPrefs={searchPrefs} setSearchPrefs={setSearchPrefs} loadJobs={() => loadJobs()} scoreMatches={scoreMatches} exportApplyList={exportApplyList} onImportJobs={importCrJobs} onCreateCV={openCreateCV} />
         )}
 
         {/* ── SETTINGS ── */}

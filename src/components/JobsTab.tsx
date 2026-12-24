@@ -61,6 +61,7 @@ export function JobsTab({ jobsList, jobsLoading, jobsError, jobsSources, matchin
           const [deck, setDeck] = React.useState<boolean>(() => { try { return window.localStorage.getItem('damieli_deck_mode') !== 'off' } catch { return true } })
           const [deckIdx, setDeckIdx] = React.useState(0)
           const [dragX, setDragX] = React.useState(0)
+          const [lastOpened, setLastOpened] = React.useState<{ title: string; url: string } | null>(null)
           const dragStart = React.useRef<number | null>(null)
           const pagerBtn = (active: boolean): React.CSSProperties => ({ minWidth: 34, padding: '7px 10px', borderRadius: 8, border: '1px solid ' + (active ? '#4f46e5' : '#cbd5e1'), background: active ? '#4f46e5' : '#fff', color: active ? '#fff' : '#0f172a', fontSize: 12, fontWeight: 600, cursor: 'pointer' })
           const statusBtn = (active: boolean): React.CSSProperties => ({ padding: '9px 12px', borderRadius: 10, fontSize: 12, fontWeight: 600, cursor: 'pointer', border: '1px solid ' + (active ? '#4f46e5' : '#dfe4f3'), background: active ? '#eef2ff' : '#fff', color: active ? '#4f46e5' : '#64748b' })
@@ -146,11 +147,19 @@ export function JobsTab({ jobsList, jobsLoading, jobsError, jobsSources, matchin
               // el agente está corriendo). Cuando el agente viva 24/7, esto vuelve a encolar.
               const rightSwipe = () => {
                 try { window.open(job.url, '_blank', 'noopener') } catch { /* ignore */ }
+                setLastOpened({ title: job.title, url: job.url }) // el movil bloquea window.open tras un drag → banner con link real
                 markJob(job, 'saved')
               }
               const navBtn: React.CSSProperties = { padding: '9px 16px', borderRadius: 10, border: '1px solid #cbd5e1', background: '#fff', color: '#334155', fontSize: 13, fontWeight: 600, cursor: 'pointer' }
               return (
                 <div style={{ maxWidth: 680, margin: '0 auto' }}>
+                  {lastOpened && (
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px', borderRadius: 12, background: '#f0fdf4', border: '1px solid #bbf7d0', marginBottom: 10 }}>
+                      <span style={{ fontSize: 13, color: '#15803d', fontWeight: 600, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>★ Guardado: {lastOpened.title}</span>
+                      <a href={lastOpened.url} target="_blank" rel="noopener noreferrer" onClick={() => setLastOpened(null)} style={{ fontSize: 13, fontWeight: 800, color: '#fff', background: '#15803d', padding: '8px 12px', borderRadius: 10, textDecoration: 'none', whiteSpace: 'nowrap' }}>Abrir para aplicar ↗</a>
+                      <button onClick={() => setLastOpened(null)} style={{ border: 'none', background: 'transparent', color: '#64748b', cursor: 'pointer', fontSize: 15 }}>✕</button>
+                    </div>
+                  )}
                   <div style={{ textAlign: 'center', fontSize: 12, fontWeight: 700, color: '#64748b', marginBottom: 6 }}>{i + 1} de {deckJobs.length}{i > 0 && i % 10 === 0 ? ' · 🔥 ¡' + i + ' revisados, seguí así!' : ''} <span style={{ fontWeight: 500 }}>· deslizá → aplicar · ← descartar</span></div>
                   <div style={{ height: 5, borderRadius: 999, background: '#eef2f7', marginBottom: 12, overflow: 'hidden' }}>
                     <div style={{ height: '100%', width: `${Math.round(((i + 1) / Math.max(1, deckJobs.length)) * 100)}%`, background: 'linear-gradient(90deg,#4f46e5,#ec4899)', borderRadius: 999, transition: 'width 0.25s ease' }} />
