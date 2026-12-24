@@ -60,6 +60,8 @@ export function JobsTab({ jobsList, jobsLoading, jobsError, jobsSources, matchin
           // Vista UNO POR UNO (estilo apply.ai): una carta a la vez, enfocada.
           const [deck, setDeck] = React.useState<boolean>(() => { try { return window.localStorage.getItem('damieli_deck_mode') !== 'off' } catch { return true } })
           const [deckIdx, setDeckIdx] = React.useState(0)
+          const [dragX, setDragX] = React.useState(0)
+          const dragStart = React.useRef<number | null>(null)
           const pagerBtn = (active: boolean): React.CSSProperties => ({ minWidth: 34, padding: '7px 10px', borderRadius: 8, border: '1px solid ' + (active ? '#4f46e5' : '#cbd5e1'), background: active ? '#4f46e5' : '#fff', color: active ? '#fff' : '#0f172a', fontSize: 12, fontWeight: 600, cursor: 'pointer' })
           const statusBtn = (active: boolean): React.CSSProperties => ({ padding: '9px 12px', borderRadius: 10, fontSize: 12, fontWeight: 600, cursor: 'pointer', border: '1px solid ' + (active ? '#4f46e5' : '#dfe4f3'), background: active ? '#eef2ff' : '#fff', color: active ? '#4f46e5' : '#64748b' })
           const statusOf = (j: JobListing) => jobStatusMap[String(j.url || j.title || '')]
@@ -139,14 +141,28 @@ export function JobsTab({ jobsList, jobsLoading, jobsError, jobsSources, matchin
               if (!job) return <p style={{ color: '#64748b', textAlign: 'center' }}>No hay más trabajos con tus filtros — ajustá la encuesta en Settings o dale ↻ Refresh.</p>
               const goNext = () => setDeckIdx(Math.min(i + 1, Math.max(0, deckJobs.length - 1)))
               const goPrev = () => setDeckIdx(Math.max(0, i - 1))
+              // Swipe derecha: si es easy-apply lo encola al agente; si no, lo guarda.
+              const rightSwipe = () => {
+                if (isOneClickApply(job.url)) {
+                  fetch('/api/apply', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: job.url, title: job.title, company: job.company }) }).catch(() => { /* queda en saved igual */ })
+                }
+                markJob(job, 'saved')
+              }
               const navBtn: React.CSSProperties = { padding: '9px 16px', borderRadius: 10, border: '1px solid #cbd5e1', background: '#fff', color: '#334155', fontSize: 13, fontWeight: 600, cursor: 'pointer' }
               return (
                 <div style={{ maxWidth: 680, margin: '0 auto' }}>
-                  <div style={{ textAlign: 'center', fontSize: 12, fontWeight: 700, color: '#64748b', marginBottom: 6 }}>{i + 1} de {deckJobs.length}{i > 0 && i % 10 === 0 ? ' · 🔥 ¡' + i + ' revisados, seguí así!' : ''}</div>
+                  <div style={{ textAlign: 'center', fontSize: 12, fontWeight: 700, color: '#64748b', marginBottom: 6 }}>{i + 1} de {deckJobs.length}{i > 0 && i % 10 === 0 ? ' · 🔥 ¡' + i + ' revisados, seguí así!' : ''} <span style={{ fontWeight: 500 }}>· deslizá → aplicar · ← descartar</span></div>
                   <div style={{ height: 5, borderRadius: 999, background: '#eef2f7', marginBottom: 12, overflow: 'hidden' }}>
                     <div style={{ height: '100%', width: `${Math.round(((i + 1) / Math.max(1, deckJobs.length)) * 100)}%`, background: 'linear-gradient(90deg,#4f46e5,#ec4899)', borderRadius: 999, transition: 'width 0.25s ease' }} />
                   </div>
-                  <div style={{ border: '1px solid rgba(0,0,0,0.08)', borderRadius: 16, padding: 22, background: '#fff', boxShadow: '0 10px 34px rgba(15,23,42,0.10)' }}>
+                  <div
+                    onPointerDown={(e) => { dragStart.current = e.clientX; try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId) } catch { /* ignore */ } }}
+                    onPointerMove={(e) => { if (dragStart.current !== null) setDragX(e.clientX - dragStart.current) }}
+                    onPointerUp={() => { const dx = dragX; dragStart.current = null; setDragX(0); if (dx < -90) markJob(job, 'hidden'); else if (dx > 90) rightSwipe() }}
+                    onPointerCancel={() => { dragStart.current = null; setDragX(0) }}
+                    style={{ position: 'relative', touchAction: 'pan-y', userSelect: 'none', cursor: 'grab', transform: `translateX(${dragX}px) rotate(${dragX / 22}deg)`, transition: dragStart.current !== null ? 'none' : 'transform 0.25s ease', border: '1px solid rgba(0,0,0,0.08)', borderRadius: 16, padding: 22, background: '#fff', boxShadow: '0 10px 34px rgba(15,23,42,0.10)' }}>
+                    {dragX < -20 && <div style={{ position: 'absolute', top: 16, right: 18, fontFamily: 'Syne', fontSize: 26, fontWeight: 800, color: '#b91c1c', border: '3px solid #b91c1c', borderRadius: 10, padding: '2px 12px', transform: 'rotate(10deg)', opacity: Math.min(1, -dragX / 110), pointerEvents: 'none' }}>✗ NO</div>}
+                    {dragX > 20 && <div style={{ position: 'absolute', top: 16, left: 18, fontFamily: 'Syne', fontSize: 26, fontWeight: 800, color: '#15803d', border: '3px solid #15803d', borderRadius: 10, padding: '2px 12px', transform: 'rotate(-10deg)', opacity: Math.min(1, dragX / 110), pointerEvents: 'none' }}>{isOneClickApply(job.url) ? '⚡ APLICAR' : '★ GUARDAR'}</div>}
                     <div style={{ fontWeight: 800, fontSize: 19, color: '#0f172a', fontFamily: 'Syne' }}>{job.title}</div>
                     <div style={{ color: '#64748b', fontSize: 14, marginTop: 2 }}>{job.company} · <span style={{ textTransform: 'capitalize' }}>{job.source}</span></div>
                     {typeof job.score === 'number' && <ScoreBadge score={job.score} reason={job.reason} />}
