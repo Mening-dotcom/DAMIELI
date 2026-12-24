@@ -45,7 +45,8 @@ HTML y mapea cada campo contra el perfil, lo llena todo incluido el CV, y **se d
 | claimed / filling | queued | recovery automático si claimedAt > 15 min (dentro de /next) |
 | filling | ready_to_submit | worker (form lleno + recibo subido) |
 | filling | failed | worker (error real en note) |
-| ready_to_submit | applied | HUMANO (botón "Ya la envié" en la web) |
+| filling | applied | worker, SOLO auto-submit: form 100% resuelto (0 requeridos sin responder + CV verificado) y el usuario dio consentimiento con el swipe. Recibo post-submit obligatorio |
+| ready_to_submit | applied | HUMANO (botón "Ya la envié" o "Enviar" remoto en la web) |
 | ready_to_submit | expired | cron (>7 días sin submit) |
 | failed | queued | humano (botón "Reintentar", FASE 5) |
 
@@ -143,7 +144,19 @@ plataforma; el mapeo semántico por IA sobrevive. Lo fijo es el ESQUELETO por pl
   demográficos en "Prefer not to answer", CV adjunto, CERO campos inventados), y los
   `unanswered` listados con sentido. SIN ENVIAR ninguno.
 
-## FASE 4 — El cierre del loop: ready_to_submit y recibos
+## FASE 4 — El cierre del loop: auto-submit donde se pueda, abrir donde no
+*Decisión de Steven (2026-12-24): "en los que se pueda [auto-submit], en los que no mejor que abra".
+Regla: NUNCA se envía un formulario con requeridos sin responder ni datos inventados.
+El swipe-derecha es el consentimiento por-job del usuario.*
+
+- Caso A (auto): 0 campos requeridos sin responder + CV adjunto verificado →
+  el worker hace click en Submit, screenshot DESPUÉS del submit → `applied` directo.
+- Caso B (revisión): faltan requeridos o algo falló → `ready_to_submit`, pestaña
+  abierta + screenshot; en la web, botón "Enviar" (ordena al worker hacer click)
+  o "Ya la envié" (lo hizo a mano).
+- La encuesta crece con lo que los formularios piden (salario esperado, work
+  authorization, disponibilidad) para subir el % de Caso A.
+
 - [ ] 4.1 Al terminar el fill: screenshot full-page → subir a bucket `receipts` →
       `POST /status ready_to_submit` con la URL y los `unanswered`.
 - [ ] 4.2 El navegador del worker DEJA LA PESTAÑA ABIERTA (persistente) para que Steven
