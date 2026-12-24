@@ -4,7 +4,6 @@ import { AppState, UserProfile, Job, Education, Certification, Language, Generat
 import { loadState, saveState, calcProfileStrength, buildProfileText, uid, defaultProfile, defaultState } from '@/lib/state'
 import { renderCV } from '@/lib/templates'
 import { resolveTemplateId } from '@/lib/export'
-import { HomeTab } from '@/components/HomeTab'
 import { HistoryTab } from '@/components/HistoryTab'
 import { SettingsTab } from '@/components/SettingsTab'
 import { JobsTab } from '@/components/JobsTab'
@@ -14,7 +13,8 @@ import { ProfileModals } from '@/components/ProfileModals'
 import { AuthModal } from '@/components/AuthModal'
 import { SurveyModal } from '@/components/SurveyModal'
 import { surveyRolesToFamilies, familyMatch, MANAGER_RX } from '@/lib/taxonomy'
-import { Sidebar } from '@/components/Sidebar'
+import { FlowShell } from '@/components/FlowShell'
+import { HomeFlow } from '@/components/HomeFlow'
 
 
 // ─── Main App ──────────────────────────────────────────────────────
@@ -44,6 +44,7 @@ export default function App() {
   // Remote-friendly starter roles — replaced automatically from the user's
   // profile the first time they open the Jobs tab (see auto-pick effect).
   const [surveySkip, setSurveySkip] = useState(false)
+  const [surveyOpen, setSurveyOpen] = useState(false)
   const [searchPrefs, setSearchPrefs] = useState({ modality: 'remote', seniority: 'Junior', minSalary: 0, zone: '', keywords: 'customer service, customer support, virtual assistant, data entry, QA tester, IT support', onlyApplyable: true })
   useEffect(() => {
     try {
@@ -751,15 +752,24 @@ export default function App() {
 
   // ─── RENDER ────────────────────────────────────────────────────
   return (
-    <div style={{ display: 'flex', flexDirection: isMobile ? 'column' : 'row', minHeight: '100vh', maxWidth: '100%', overflowX: 'hidden' }}>
-      <Sidebar isMobile={isMobile} sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} screen={screen} onNav={(s) => { setScreen(s); if (s === 'jobs' && jobsList.length === 0) loadJobs(); if (isMobile) setSidebarOpen(false) }} currentUser={currentUser} logout={logout} setAuthModal={setAuthModal} syncStatus={syncStatus} stats={state.stats} />
+    <div style={{ minHeight: '100vh', maxWidth: '100%', overflowX: 'hidden' }}>
+      <FlowShell screen={screen} onNav={(s) => { setScreen(s); if (s === 'jobs' && jobsList.length === 0) loadJobs() }} currentUser={currentUser} logout={logout} setAuthModal={setAuthModal} syncStatus={syncStatus} stats={state.stats} onOpenSurvey={() => setSurveyOpen(true)} />
 
-      {/* Main */}
-      <main style={{ marginLeft: isMobile ? 0 : 240, flex: 1, padding: isMobile ? '20px 16px 32px' : '32px 40px', maxWidth: 1040, width: '100%', overflowX: 'hidden', paddingTop: isMobile ? 18 : '32px' }}>
+      {/* Main — mismo diseño centrado en móvil y desktop */}
+      <main style={{ margin: '0 auto', padding: isMobile ? '18px 14px 40px' : '26px 24px 48px', maxWidth: 900, width: '100%', overflowX: 'hidden' }}>
 
         {/* ── HOME ── */}
         {screen === 'home' && (
-          <HomeTab stats={state.stats} profile={state.profile} strength={strength} isMobile={isMobile} outputLanguage={outputLanguage} updateOutputLanguage={updateOutputLanguage} setScreen={setScreen} />
+          <HomeFlow
+            strength={strength}
+            jobsLeft={jobsList.filter((j) => !jobStatusMap[String(j.url || j.title || '')]).length}
+            savedCount={Object.values(jobStatusMap).filter((v) => v === 'saved').length}
+            appliedCount={Object.values(jobStatusMap).filter((v) => v === 'applied').length}
+            cvsGenerated={state.stats.cvsGenerated}
+            hasSurvey={!!state.profile.jobSurvey}
+            setScreen={(s) => { setScreen(s); if (s === 'jobs' && jobsList.length === 0) loadJobs() }}
+            onOpenSurvey={() => setSurveyOpen(true)}
+          />
         )}
 
         {/* ── PROFILE ── */}
@@ -789,14 +799,15 @@ export default function App() {
       </main>
 
       {/* ── MODALS ── */}
-      {currentUser && !state.profile.jobSurvey && !surveySkip && (
+      {(surveyOpen || (currentUser && !state.profile.jobSurvey && !surveySkip)) && (
         <SurveyModal
-          onSkip={() => setSurveySkip(true)}
+          onSkip={() => { setSurveySkip(true); setSurveyOpen(false) }}
           onSave={(s) => {
             updateProfile({ jobSurvey: s })
             const prefs = { ...searchPrefs, keywords: s.roles.join(', '), modality: s.modality === 'any' ? '' : s.modality, seniority: s.seniority, minSalary: s.minSalaryUSD || 0 }
             setSearchPrefs(prefs)
             try { window.localStorage.setItem('damieli_search_prefs', JSON.stringify(prefs)) } catch { /* ignore */ }
+            setSurveyOpen(false)
             setScreen('jobs')
             loadJobs(prefs)
           }}
