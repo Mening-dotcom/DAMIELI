@@ -5,19 +5,19 @@
 @tailwind utilities;
 
 :root {
-  --bg: #fffaf5;
+  --bg: #f7f0e6;
   --surface: #ffffff;
   --surface2: #ffffff;
-  --surface3: #fffaf5;
+  --surface3: #f7f0e6;
   --card: #ffffff;
   --border: #ffe3cc;
   --border2: rgba(255, 255, 255, 0.22);
   /* dark text — used on the light content area (sidebar sets its own light text) */
-  --text: #1c1917;
-  --muted: #78716c;
+  --text: #3e2f25;
+  --muted: #8a6f5c;
   /* dark text — used on the light content area */
-  --ink: #1c1917;
-  --ink-muted: #78716c;
+  --ink: #3e2f25;
+  --ink-muted: #8a6f5c;
   --primary: #ea580c;
   --accent: #ea580c; /* blue */
   --accent2: #ff6b00; /* pink */
@@ -34,7 +34,7 @@ body {
   background-image:
     radial-gradient(900px 520px at 6% -10%, rgba(255, 107, 0, 0.13) 0%, transparent 60%),
     radial-gradient(820px 480px at 100% 0%, rgba(255, 107, 0, 0.12) 0%, transparent 55%),
-    linear-gradient(180deg, #fffaf5 0%, #fffaf5 100%);
+    linear-gradient(180deg, #f7f0e6 0%, #f7f0e6 100%);
   background-attachment: fixed;
   color: var(--ink);
   font-family: 'DM Sans', sans-serif;

@@ -11,7 +11,7 @@ export function ScoreBadge({ score, reason }: { score: number; reason?: string }
   return (
     <div style={{ marginTop: 6, display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
       <span style={{ fontSize: 12, fontWeight: 800, padding: '2px 8px', borderRadius: 999, color: '#ffffff', background: band.bg }}>{score}% · {band.label}</span>
-      {reason ? <span style={{ fontSize: 12, color: '#78716c' }}>{reason}</span> : null}
+      {reason ? <span style={{ fontSize: 12, color: '#8a6f5c' }}>{reason}</span> : null}
     </div>
   )
 }

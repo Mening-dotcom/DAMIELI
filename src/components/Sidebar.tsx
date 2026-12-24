@@ -18,12 +18,12 @@ export function Sidebar({ isMobile, sidebarOpen, setSidebarOpen, screen, onNav, 
   return (
     <>
       {isMobile && (
-        <div style={{ position: 'sticky', top: 0, zIndex: 30, display: 'flex', alignItems: 'center', gap: 10, padding: '12px 16px', background: 'rgba(255,255,255,0.96)', borderBottom: '1px solid rgba(28,25,23,0.08)', backdropFilter: 'blur(8px)' }}>
-          <button onClick={() => setSidebarOpen(v => !v)} style={{ border: '1px solid rgba(28,25,23,0.12)', background: '#ffffff', color: '#7c2d12', borderRadius: 10, padding: '8px 10px', cursor: 'pointer' }}>☰</button>
+        <div style={{ position: 'sticky', top: 0, zIndex: 30, display: 'flex', alignItems: 'center', gap: 10, padding: '12px 16px', background: 'rgba(255,255,255,0.96)', borderBottom: '1px solid rgba(62,47,37,0.08)', backdropFilter: 'blur(8px)' }}>
+          <button onClick={() => setSidebarOpen(v => !v)} style={{ border: '1px solid rgba(62,47,37,0.12)', background: '#ffffff', color: '#7c2d12', borderRadius: 10, padding: '8px 10px', cursor: 'pointer' }}>☰</button>
           <div style={{ fontFamily: 'Syne', fontSize: 16, fontWeight: 800, color: '#7c2d12' }}>DAMIELI</div>
         </div>
       )}
-      {isMobile && sidebarOpen && <div onClick={() => setSidebarOpen(false)} style={{ position: 'fixed', inset: 0, background: 'rgba(28,25,23,0.35)', zIndex: 20 }} />}
+      {isMobile && sidebarOpen && <div onClick={() => setSidebarOpen(false)} style={{ position: 'fixed', inset: 0, background: 'rgba(62,47,37,0.35)', zIndex: 20 }} />}
       <nav style={{ width: isMobile ? '85%' : 240, maxWidth: isMobile ? 300 : 240, background: 'linear-gradient(165deg, #7c2d12 0%, #ea580c 50%, #c2410c 120%)', borderRight: isMobile ? 'none' : '1px solid rgba(255,255,255,0.12)', display: isMobile ? (sidebarOpen ? 'flex' : 'none') : 'flex', flexDirection: 'column', position: 'fixed', top: 0, left: 0, bottom: 0, height: '100vh', zIndex: isMobile ? 40 : 25, padding: '22px 0', overflowY: 'auto' }}>
         <div style={{ padding: '22px 24px 18px', borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
           <div style={{ fontFamily: 'Syne', fontSize: 24, fontWeight: 900, color: '#ffffff', letterSpacing: -1 }}>DAMIELI</div>
@@ -43,8 +43,8 @@ export function Sidebar({ isMobile, sidebarOpen, setSidebarOpen, screen, onNav, 
               <button onClick={logout} style={{ flex: 1, padding: '10px 12px', borderRadius: 10, background: '#ea580c', color: '#ffffff', border: 'none', cursor: 'pointer', fontSize: 12 }}>Logout</button>
             ) : (
               <>
-                <button onClick={() => setAuthModal('login')} style={{ flex: 1, padding: '10px 12px', borderRadius: 10, background: '#ff6b00', color: '#1c1917', border: 'none', cursor: 'pointer', fontSize: 12 }}>Login</button>
-                <button onClick={() => setAuthModal('signup')} style={{ flex: 1, padding: '10px 12px', borderRadius: 10, background: '#f8fafc', color: '#1c1917', border: 'none', cursor: 'pointer', fontSize: 12 }}>Sign up</button>
+                <button onClick={() => setAuthModal('login')} style={{ flex: 1, padding: '10px 12px', borderRadius: 10, background: '#ff6b00', color: '#3e2f25', border: 'none', cursor: 'pointer', fontSize: 12 }}>Login</button>
+                <button onClick={() => setAuthModal('signup')} style={{ flex: 1, padding: '10px 12px', borderRadius: 10, background: '#f8fafc', color: '#3e2f25', border: 'none', cursor: 'pointer', fontSize: 12 }}>Sign up</button>
               </>
             )}
           </div>

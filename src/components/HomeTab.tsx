@@ -72,7 +72,7 @@ export function HomeTab({ stats, profile, strength, isMobile, outputLanguage, up
                     <span style={{ fontSize: 20, color: s.color }}>{s.icon}</span>
                     <div style={{ fontFamily: 'Syne', fontSize: 28, fontWeight: 800, color: s.color }}>{s.val}</div>
                   </div>
-                  <div style={{ fontSize: 12, color: '#1c1917', marginTop: 4, textTransform: 'uppercase', letterSpacing: 0.5 }}>{s.label}</div>
+                  <div style={{ fontSize: 12, color: '#3e2f25', marginTop: 4, textTransform: 'uppercase', letterSpacing: 0.5 }}>{s.label}</div>
                 </div>
               ))}
             </div>
@@ -134,7 +134,7 @@ export function HomeTab({ stats, profile, strength, isMobile, outputLanguage, up
               </div>
             </div>
 
-            <div style={{ background: 'rgba(56,189,248,0.14)', border: '1px solid rgba(56,189,248,0.22)', borderRadius: 10, padding: '14px 18px', fontSize: 13, color: '#1c1917', lineHeight: 1.7 }}>
+            <div style={{ background: 'rgba(56,189,248,0.14)', border: '1px solid rgba(56,189,248,0.22)', borderRadius: 10, padding: '14px 18px', fontSize: 13, color: '#3e2f25', lineHeight: 1.7 }}>
               <span style={{ color: '#0284c7', fontWeight: 600 }}>Pro tip:</span> Add every job you&apos;ve ever had — even unrelated ones. More detail means a smarter, sharper CV for the role you want.
             </div>
           </div>
