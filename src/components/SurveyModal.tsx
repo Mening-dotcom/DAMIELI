@@ -37,15 +37,15 @@ export function SurveyModal({ onSave, onSkip }: { onSave: (s: JobSurvey) => void
 
   const chip = (active: boolean): React.CSSProperties => ({
     padding: '8px 12px', borderRadius: 999, fontSize: 13, fontWeight: 600, cursor: 'pointer',
-    border: '1px solid ' + (active ? '#ffffff' : '#f3e3d3'), background: active ? '#c2410c' : '#ea580c', color: active ? '#ffffff' : '#44403c',
+    border: '1px solid ' + (active ? '#ea580c' : '#ffe3cc'), background: active ? '#fff7ed' : '#ffffff', color: active ? '#ea580c' : '#44403c',
   })
   const lbl: React.CSSProperties = { fontSize: 13, fontWeight: 700, color: '#44403c', marginBottom: 6 }
-  const sel: React.CSSProperties = { padding: '9px 12px', borderRadius: 10, border: '1px solid #d6d3d1', fontSize: 14, background: '#ea580c', color: '#1c1917' }
+  const sel: React.CSSProperties = { padding: '9px 12px', borderRadius: 10, border: '1px solid #d6d3d1', fontSize: 14, background: '#ffffff', color: '#1c1917' }
   const col: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: 4 }
 
   return (
     <div style={{ position: 'fixed', inset: 0, background: 'rgba(28,25,23,0.55)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 60, padding: 16 }}>
-      <div style={{ background: '#ea580c', borderRadius: 16, padding: 24, maxWidth: 580, width: '100%', maxHeight: '92vh', overflow: 'auto' }}>
+      <div style={{ background: '#ffffff', borderRadius: 16, padding: 24, maxWidth: 580, width: '100%', maxHeight: '92vh', overflow: 'auto' }}>
         <h2 style={{ fontFamily: 'Syne', fontSize: 22, fontWeight: 800, margin: '0 0 4px', color: '#1c1917' }}>¿Qué trabajo buscás?</h2>
         <p style={{ fontSize: 13, color: '#78716c', margin: '0 0 16px' }}>90 segundos. Con esto DAMIELI busca EXACTAMENTE lo tuyo en vez de adivinar. Lo cambiás cuando querás en Settings.</p>
 
@@ -86,7 +86,7 @@ export function SurveyModal({ onSave, onSkip }: { onSave: (s: JobSurvey) => void
         </div>
 
         <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
-          <button type="button" onClick={onSkip} style={{ padding: '10px 16px', borderRadius: 10, border: '1px solid #d6d3d1', background: '#ea580c', color: '#78716c', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>Después</button>
+          <button type="button" onClick={onSkip} style={{ padding: '10px 16px', borderRadius: 10, border: '1px solid #d6d3d1', background: '#ffffff', color: '#78716c', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>Después</button>
           <button type="button" disabled={!allRoles.length} onClick={() => onSave({
             roles: allRoles, avoid: split(avoid).slice(0, 8), topSkills: split(skills).slice(0, 8),
             seniority, yearsExp, modality, workType, english, country: country.trim() || 'Costa Rica',

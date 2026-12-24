@@ -12,12 +12,12 @@ export function SettingsTab({ searchPrefs, setSearchPrefs, autoPickRoles, rolesL
   onSave: () => void
 }) {
           const lbl: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13, fontWeight: 700, color: '#44403c' }
-          const inp: React.CSSProperties = { padding: '10px 12px', borderRadius: 10, border: '1px solid #d6d3d1', fontSize: 14, color: '#1c1917', background: '#ea580c' }
+          const inp: React.CSSProperties = { padding: '10px 12px', borderRadius: 10, border: '1px solid #d6d3d1', fontSize: 14, color: '#1c1917', background: '#ffffff' }
           return (
           <div style={{ maxWidth: 560 }}>
             <h1 style={{ fontFamily: 'Syne', fontSize: 26, fontWeight: 800, margin: '0 0 6px', color: '#1c1917' }}>Search settings</h1>
             <p style={{ color: '#57534e', margin: '0 0 20px', fontSize: 14 }}>Tell DAMIELI what you want — these drive the Jobs search.</p>
-            <div style={{ display: 'grid', gap: 14, background: '#ea580c', border: '1px solid #e7e5e4', borderRadius: 16, padding: 20, boxShadow: '0 8px 24px rgba(0,0,0,0.06)' }}>
+            <div style={{ display: 'grid', gap: 14, background: '#ffffff', border: '1px solid #e7e5e4', borderRadius: 16, padding: 20, boxShadow: '0 8px 24px rgba(0,0,0,0.06)' }}>
               <label style={lbl}>Work style
                 <select value={searchPrefs.modality} onChange={e => setSearchPrefs({ ...searchPrefs, modality: e.target.value })} style={inp}>
                   <option value="remote">Remote</option>

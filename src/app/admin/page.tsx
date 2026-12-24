@@ -33,19 +33,19 @@ export default function AdminPage() {
   const newThisWeek = data.users.filter((u) => new Date(u.createdAt).getTime() > weekAgo).length
   const active = data.users.filter((u) => u.cvsGenerated > 0 || u.jobsAnalyzed > 0 || u.cvsOnServer > 0).length
   const tiles = [
-    { label: 'Total users', value: data.totals.users, note: newThisWeek ? `+${newThisWeek} this week` : 'no new signups this week', color: '#ffffff' },
-    { label: 'Active users', value: active, note: 'generated a CV or analyzed jobs', color: '#fff9f2' },
-    { label: 'CVs on server', value: data.totals.cvsOnServer, note: 'rows in history table', color: '#fed7aa' },
+    { label: 'Total users', value: data.totals.users, note: newThisWeek ? `+${newThisWeek} this week` : 'no new signups this week', color: '#ea580c' },
+    { label: 'Active users', value: active, note: 'generated a CV or analyzed jobs', color: '#ff6b00' },
+    { label: 'CVs on server', value: data.totals.cvsOnServer, note: 'rows in history table', color: '#ff6b00' },
     { label: 'Signups last 7 days', value: newThisWeek, note: newThisWeek > 5 ? '⚠ unusual — check emails' : 'normal', color: newThisWeek > 5 ? '#ef4444' : '#22c55e' },
-    { label: 'Job pool (30 days)', value: data.totals.poolCount ?? 0, note: 'accumulated jobs — grows daily via cron', color: '#fbf3ea' },
+    { label: 'Job pool (30 days)', value: data.totals.poolCount ?? 0, note: 'accumulated jobs — grows daily via cron', color: '#ea580c' },
   ]
 
   return (
     <div style={{ minHeight: '100vh', padding: '0 0 48px' }}>
       {/* Brand header band — same gradient as the app sidebar */}
-      <div style={{ background: 'linear-gradient(165deg, #ffedd5 0%, #ffffff 50%, #fff7ed 120%)', padding: '26px 44px 24px' }}>
-        <div style={{ fontFamily: 'Syne', fontSize: 24, fontWeight: 900, color: '#ea580c', letterSpacing: -1 }}>DAMIELI <span style={{ fontWeight: 700, color: '#ff6b00' }}>· Owner dashboard</span></div>
-        <div style={{ color: '#ff6b00', fontSize: 12, marginTop: 4 }}>Live data · only your account can see this page · generated {new Date(data.generatedAt).toLocaleString()}</div>
+      <div style={{ background: 'linear-gradient(165deg, #7c2d12 0%, #ea580c 50%, #c2410c 120%)', padding: '26px 44px 24px' }}>
+        <div style={{ fontFamily: 'Syne', fontSize: 24, fontWeight: 900, color: '#ffffff', letterSpacing: -1 }}>DAMIELI <span style={{ fontWeight: 700, color: '#fed7aa' }}>· Owner dashboard</span></div>
+        <div style={{ color: '#fed7aa', fontSize: 12, marginTop: 4 }}>Live data · only your account can see this page · generated {new Date(data.generatedAt).toLocaleString()}</div>
       </div>
 
       <div style={{ maxWidth: 1100, margin: '0 auto', padding: '28px 24px 0' }}>
@@ -59,7 +59,7 @@ export default function AdminPage() {
           ))}
         </div>
 
-        <h2 style={{ fontSize: 16, margin: '24px 0 10px', color: '#ffedd5' }}>Users ({data.users.length})</h2>
+        <h2 style={{ fontSize: 16, margin: '24px 0 10px', color: '#7c2d12' }}>Users ({data.users.length})</h2>
         <div style={{ ...card, overflowX: 'auto' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead><tr>
@@ -86,7 +86,7 @@ export default function AdminPage() {
           </table>
         </div>
 
-        <h2 style={{ fontSize: 16, margin: '24px 0 10px', color: '#ffedd5' }}>Latest CV generations ({data.recentCVs.length})</h2>
+        <h2 style={{ fontSize: 16, margin: '24px 0 10px', color: '#7c2d12' }}>Latest CV generations ({data.recentCVs.length})</h2>
         <div style={{ ...card, overflowX: 'auto' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead><tr><th style={th}>When</th><th style={th}>User</th><th style={th}>Role</th><th style={th}>Company</th><th style={{ ...th, textAlign: 'right' }}>ATS</th></tr></thead>
@@ -106,7 +106,7 @@ export default function AdminPage() {
             <li><b>Kick everyone out instantly:</b> rotate AUTH_SECRET in Vercel → Settings → Environment Variables → redeploy. All sessions die; real users just log in again.</li>
             <li><b>Runaway Claude usage:</b> check the Anthropic console; if abused, rotate ANTHROPIC_API_KEY in Vercel.</li>
             <li><b>Nuclear option:</b> Supabase → Settings → Pause project, or Vercel → pause deployment.</li>
-            <li><b>Quick links:</b> <a style={{ color: '#ffffff' }} href="https://supabase.com/dashboard" target="_blank" rel="noopener noreferrer">Supabase</a> · <a style={{ color: '#ffffff' }} href="https://vercel.com/dashboard" target="_blank" rel="noopener noreferrer">Vercel</a> · <a style={{ color: '#ffffff' }} href="https://console.anthropic.com/settings/usage" target="_blank" rel="noopener noreferrer">Anthropic usage</a></li>
+            <li><b>Quick links:</b> <a style={{ color: '#ea580c' }} href="https://supabase.com/dashboard" target="_blank" rel="noopener noreferrer">Supabase</a> · <a style={{ color: '#ea580c' }} href="https://vercel.com/dashboard" target="_blank" rel="noopener noreferrer">Vercel</a> · <a style={{ color: '#ea580c' }} href="https://console.anthropic.com/settings/usage" target="_blank" rel="noopener noreferrer">Anthropic usage</a></li>
           </ul>
         </div>
       </div>
