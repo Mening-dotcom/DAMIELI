@@ -1,5 +1,11 @@
 # PLAN — Agente de Apply de DAMIELI
 
+> **PIVOTE DE PRODUCTO (Steven, 2026-12-24):** DAMIELI es una app que te ayuda a
+> ENCONTRAR LA MEJOR OPCIÓN y a abrir la puerta con un CV a medida — no un bot
+> que aplica. El agente (FASES 0-3, construidas y verificadas en Greenhouse)
+> queda CONGELADO como posible feature futura. El swipe-derecha ABRE el job
+> para aplicar vos mismo. FASES 4-5 no se construyen por ahora.
+
 > **Regla de oro de este plan:** antes de empezar CADA fase, Claude relee este archivo
 > completo y el checklist de la fase. Ninguna fase se da por terminada sin pasar su
 > **Verificación** con evidencia (output real, screenshot, o curl). Máximo UNA fase por
