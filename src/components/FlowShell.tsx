@@ -25,6 +25,33 @@ export function FlowShell({ screen, onNav, currentUser, logout, setAuthModal, sy
   onOpenSurvey: () => void
 }) {
   const [menu, setMenu] = React.useState(false)
+  // Música de fondo (pieza ORIGINAL, sin copyright). Los navegadores bloquean
+  // autoplay con sonido: arranca en el PRIMER toque/click. 🔊 la apaga.
+  const [music, setMusic] = React.useState(true)
+  const audioRef = React.useRef<HTMLAudioElement | null>(null)
+  React.useEffect(() => {
+    let pref = 'on'
+    try { pref = window.localStorage.getItem('damieli_music') || 'on' } catch { /* ignore */ }
+    setMusic(pref !== 'off')
+    const audio = new Audio('/lofi-loop.wav')
+    audio.loop = true; audio.volume = 0.3
+    audioRef.current = audio
+    const unlock = () => {
+      let p = 'on'
+      try { p = window.localStorage.getItem('damieli_music') || 'on' } catch { /* ignore */ }
+      if (p !== 'off') audio.play().catch(() => { /* bloqueado */ })
+      window.removeEventListener('pointerdown', unlock)
+    }
+    window.addEventListener('pointerdown', unlock)
+    return () => { window.removeEventListener('pointerdown', unlock); audio.pause() }
+  }, [])
+  const toggleMusic = () => {
+    const next = !music
+    setMusic(next)
+    try { window.localStorage.setItem('damieli_music', next ? 'on' : 'off') } catch { /* ignore */ }
+    const a = audioRef.current
+    if (a) { if (next) a.play().catch(() => { /* necesita gesto */ }); else a.pause() }
+  }
   const [help, setHelp] = React.useState(false)
 
   // Teclado: ← → navegan el flujo (solo si no estás escribiendo en un campo)
@@ -51,6 +78,7 @@ export function FlowShell({ screen, onNav, currentUser, logout, setAuthModal, sy
             <span style={{ fontFamily: 'Syne', fontSize: 20, fontWeight: 900, letterSpacing: -0.5, background: 'linear-gradient(90deg,#ea580c,#ff6b00)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>DAMIELI</span>
           </button>
           <div style={{ flex: 1 }} />
+          <button onClick={toggleMusic} aria-label="Música" title={music ? 'Apagar música' : 'Encender música'} style={{ border: '1px solid rgba(28,25,23,0.12)', background: '#fff', borderRadius: 10, padding: '7px 11px', cursor: 'pointer', fontSize: 15 }}>{music ? '🔊' : '🔇'}</button>
           <button onClick={() => setMenu((v) => !v)} aria-label="Menú" style={{ border: '1px solid rgba(28,25,23,0.12)', background: '#ffffff', color: '#1c1917', borderRadius: 10, padding: '7px 11px', cursor: 'pointer', fontSize: 15 }}>☰</button>
         </div>
         {/* Stepper lineal del objetivo */}
