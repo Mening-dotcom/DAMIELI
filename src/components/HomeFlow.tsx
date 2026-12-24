@@ -24,31 +24,31 @@ export function HomeFlow({ strength, jobsLeft, savedCount, appliedCount, cvsGene
 
   return (
     <div className="fade-in" style={{ maxWidth: 640, margin: '0 auto' }}>
-      <h1 style={{ fontFamily: 'Syne', fontSize: 28, fontWeight: 800, letterSpacing: -0.5, margin: '6px 0 4px', color: '#0f172a' }}>Encontrá tu mejor opción.</h1>
-      <p style={{ color: '#64748b', fontSize: 14, margin: '0 0 18px' }}>Empleos de empresas directas + un CV que abre puertas. Este es tu camino:</p>
+      <h1 style={{ fontFamily: 'Syne', fontSize: 28, fontWeight: 800, letterSpacing: -0.5, margin: '6px 0 4px', color: '#1c1917' }}>Encontrá tu mejor opción.</h1>
+      <p style={{ color: '#78716c', fontSize: 14, margin: '0 0 18px' }}>Empleos de empresas directas + un CV que abre puertas. Este es tu camino:</p>
 
       {!hasSurvey && (
-        <button onClick={onOpenSurvey} style={{ width: '100%', textAlign: 'left', marginBottom: 14, padding: '16px 18px', borderRadius: 14, border: '1px solid #c7b3f7', background: 'linear-gradient(90deg,#f5f0ff,#fdf0f8)', cursor: 'pointer' }}>
-          <div style={{ fontWeight: 800, fontSize: 15, color: '#6d28d9' }}>📋 Empezá aquí: contanos qué buscás (90 seg)</div>
-          <div style={{ fontSize: 13, color: '#64748b', marginTop: 2 }}>Con tu encuesta, la lista de trabajos es exactamente lo tuyo.</div>
+        <button onClick={onOpenSurvey} style={{ width: '100%', textAlign: 'left', marginBottom: 14, padding: '16px 18px', borderRadius: 14, border: '1px solid #fdba74', background: 'linear-gradient(90deg,#fff7ed,#fffbeb)', cursor: 'pointer' }}>
+          <div style={{ fontWeight: 800, fontSize: 15, color: '#c2410c' }}>📋 Empezá aquí: contanos qué buscás (90 seg)</div>
+          <div style={{ fontSize: 13, color: '#78716c', marginTop: 2 }}>Con tu encuesta, la lista de trabajos es exactamente lo tuyo.</div>
         </button>
       )}
 
       <div style={{ display: 'grid', gap: 12 }}>
         {steps.map((s) => (
-          <button key={s.key} onClick={() => setScreen(s.key)} style={{ display: 'flex', alignItems: 'center', gap: 14, textAlign: 'left', padding: '16px 18px', borderRadius: 14, border: '1px solid ' + (next && next.key === s.key ? '#4f46e5' : '#e2e8f0'), background: '#fff', cursor: 'pointer', boxShadow: next && next.key === s.key ? '0 8px 26px rgba(79,70,229,0.14)' : 'none' }}>
-            <span style={{ width: 34, height: 34, borderRadius: 999, flexShrink: 0, display: 'grid', placeItems: 'center', fontWeight: 800, fontFamily: 'Syne', background: s.done ? '#dcfce7' : '#eef2ff', color: s.done ? '#15803d' : '#4f46e5' }}>{s.done ? '✓' : s.n}</span>
+          <button key={s.key} onClick={() => setScreen(s.key)} style={{ display: 'flex', alignItems: 'center', gap: 14, textAlign: 'left', padding: '16px 18px', borderRadius: 14, border: '1px solid ' + (next && next.key === s.key ? '#ea580c' : '#e7e5e4'), background: '#fff', cursor: 'pointer', boxShadow: next && next.key === s.key ? '0 8px 26px rgba(234,88,12,0.14)' : 'none' }}>
+            <span style={{ width: 34, height: 34, borderRadius: 999, flexShrink: 0, display: 'grid', placeItems: 'center', fontWeight: 800, fontFamily: 'Syne', background: s.done ? '#dcfce7' : '#fff7ed', color: s.done ? '#15803d' : '#ea580c' }}>{s.done ? '✓' : s.n}</span>
             <span style={{ flex: 1 }}>
-              <span style={{ display: 'block', fontWeight: 800, fontSize: 15, color: '#0f172a' }}>{s.title} <span style={{ fontWeight: 600, fontSize: 12, color: '#64748b' }}>· {s.stat}</span></span>
-              <span style={{ display: 'block', fontSize: 13, color: '#64748b', marginTop: 2 }}>{s.desc}</span>
+              <span style={{ display: 'block', fontWeight: 800, fontSize: 15, color: '#1c1917' }}>{s.title} <span style={{ fontWeight: 600, fontSize: 12, color: '#78716c' }}>· {s.stat}</span></span>
+              <span style={{ display: 'block', fontSize: 13, color: '#78716c', marginTop: 2 }}>{s.desc}</span>
             </span>
-            <span style={{ fontSize: 13, fontWeight: 700, color: '#4f46e5', whiteSpace: 'nowrap' }}>{s.cta} →</span>
+            <span style={{ fontSize: 13, fontWeight: 700, color: '#ea580c', whiteSpace: 'nowrap' }}>{s.cta} →</span>
           </button>
         ))}
       </div>
 
       {next && (
-        <button onClick={() => setScreen(next.key)} style={{ width: '100%', marginTop: 16, padding: '15px 18px', borderRadius: 14, border: 'none', cursor: 'pointer', fontSize: 15, fontWeight: 800, color: '#fff', background: 'linear-gradient(90deg,#4f46e5,#ec4899)', boxShadow: '0 10px 30px rgba(79,70,229,0.25)' }}>
+        <button onClick={() => setScreen(next.key)} style={{ width: '100%', marginTop: 16, padding: '15px 18px', borderRadius: 14, border: 'none', cursor: 'pointer', fontSize: 15, fontWeight: 800, color: '#fff', background: 'linear-gradient(90deg,#ea580c,#f59e0b)', boxShadow: '0 10px 30px rgba(234,88,12,0.25)' }}>
           Continuar: {next.title} →
         </button>
       )}

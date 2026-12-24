@@ -37,11 +37,11 @@ export function HomeTab({ stats, profile, strength, isMobile, outputLanguage, up
 
               <div style={{ display: 'grid', gridTemplateColumns: responsiveSplitGrid, gap: 18 }}>
                 <div style={{ padding: '26px 28px', borderRadius: 22, background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)' }}>
-                  <div style={{ fontFamily: 'Syne', fontSize: 13, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 1.2, color: '#0b3d91', marginBottom: 12 }}>Your next move</div>
-                  <div style={{ fontSize: 15, color: '#0b3d91', lineHeight: 1.75, marginBottom: 16 }}>Build your profile, match jobs, and export resume files in one clean workflow.</div>
+                  <div style={{ fontFamily: 'Syne', fontSize: 13, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 1.2, color: '#7c2d12', marginBottom: 12 }}>Your next move</div>
+                  <div style={{ fontSize: 15, color: '#7c2d12', lineHeight: 1.75, marginBottom: 16 }}>Build your profile, match jobs, and export resume files in one clean workflow.</div>
                   <div style={{ display: 'grid', gap: 12 }}>
                     {['Update your profile', 'Paste a job description', 'Generate a tailored CV', 'Download ready resume files'].map(line => (
-                      <div key={line} style={{ display: 'flex', gap: 10, alignItems: 'center', color: '#0b3d91', fontSize: 13 }}>
+                      <div key={line} style={{ display: 'flex', gap: 10, alignItems: 'center', color: '#7c2d12', fontSize: 13 }}>
                         <span style={{ width: 20, height: 20, borderRadius: 999, background: 'rgba(56,189,248,0.3)', display: 'grid', placeItems: 'center', color: '#ecfeff', fontSize: 12 }}>✓</span>
                         {line}
                       </div>
@@ -63,7 +63,7 @@ export function HomeTab({ stats, profile, strength, isMobile, outputLanguage, up
             {/* Stats */}
             <div style={{ display: 'grid', gridTemplateColumns: responsiveStatsGrid, gap: 14, marginBottom: 24 }}>
               {[
-                { val: stats.cvsGenerated, label: 'CVs generated', color: '#38bdf8', icon: '⚡' },
+                { val: stats.cvsGenerated, label: 'CVs generated', color: '#fb923c', icon: '⚡' },
                 { val: stats.jobsAnalyzed, label: 'Jobs analyzed', color: '#2dd4bf', icon: '🎯' },
                 { val: stats.totalTimeSaved + 'm', label: 'Time saved', color: '#22c55e', icon: '⏱️' },
               ].map(s => (
@@ -72,7 +72,7 @@ export function HomeTab({ stats, profile, strength, isMobile, outputLanguage, up
                     <span style={{ fontSize: 20, color: s.color }}>{s.icon}</span>
                     <div style={{ fontFamily: 'Syne', fontSize: 28, fontWeight: 800, color: s.color }}>{s.val}</div>
                   </div>
-                  <div style={{ fontSize: 12, color: '#0f172a', marginTop: 4, textTransform: 'uppercase', letterSpacing: 0.5 }}>{s.label}</div>
+                  <div style={{ fontSize: 12, color: '#1c1917', marginTop: 4, textTransform: 'uppercase', letterSpacing: 0.5 }}>{s.label}</div>
                 </div>
               ))}
             </div>
@@ -122,19 +122,19 @@ export function HomeTab({ stats, profile, strength, isMobile, outputLanguage, up
 
             <div style={{ background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(56,189,248,0.24)', borderRadius: 18, padding: '20px', marginBottom: 20, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16 }}>
               <div>
-                <div style={{ fontFamily: 'Syne', fontSize: 13, fontWeight: 700, color: '#0b3d91', marginBottom: 6 }}>CV language</div>
-                <div style={{ fontSize: 13, color: '#0b3d91' }}>Choose the language used when generating your tailored CV.</div>
+                <div style={{ fontFamily: 'Syne', fontSize: 13, fontWeight: 700, color: '#7c2d12', marginBottom: 6 }}>CV language</div>
+                <div style={{ fontSize: 13, color: '#7c2d12' }}>Choose the language used when generating your tailored CV.</div>
               </div>
               <div style={{ display: 'flex', gap: 10, flexDirection: isMobile ? 'column' : 'row', width: isMobile ? '100%' : 'auto' }}>
                 {(['English', 'Spanish'] as const).map(lang => (
-                  <button key={lang} onClick={() => updateOutputLanguage(lang)} style={{ padding: '10px 18px', borderRadius: 999, border: outputLanguage === lang ? '1px solid #0b3d91' : '1px solid rgba(13,110,253,0.2)', background: outputLanguage === lang ? '#0b7cde' : 'rgba(255,255,255,0.12)', color: outputLanguage === lang ? '#fff' : '#0b3d91', cursor: 'pointer', fontSize: 13, minWidth: isMobile ? '100%' : 100 }}>
+                  <button key={lang} onClick={() => updateOutputLanguage(lang)} style={{ padding: '10px 18px', borderRadius: 999, border: outputLanguage === lang ? '1px solid #7c2d12' : '1px solid rgba(13,110,253,0.2)', background: outputLanguage === lang ? '#0b7cde' : 'rgba(255,255,255,0.12)', color: outputLanguage === lang ? '#fff' : '#7c2d12', cursor: 'pointer', fontSize: 13, minWidth: isMobile ? '100%' : 100 }}>
                     {lang}
                   </button>
                 ))}
               </div>
             </div>
 
-            <div style={{ background: 'rgba(56,189,248,0.14)', border: '1px solid rgba(56,189,248,0.22)', borderRadius: 10, padding: '14px 18px', fontSize: 13, color: '#0f172a', lineHeight: 1.7 }}>
+            <div style={{ background: 'rgba(56,189,248,0.14)', border: '1px solid rgba(56,189,248,0.22)', borderRadius: 10, padding: '14px 18px', fontSize: 13, color: '#1c1917', lineHeight: 1.7 }}>
               <span style={{ color: '#0284c7', fontWeight: 600 }}>Pro tip:</span> Add every job you&apos;ve ever had — even unrelated ones. More detail means a smarter, sharper CV for the role you want.
             </div>
           </div>

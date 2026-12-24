@@ -56,8 +56,8 @@ export async function downloadPDF(profile: UserProfile, cvData: CVData, role: st
     const isAts = normalizedTemplateId === 'ats'
     const isCreative = normalizedTemplateId === 'creative'
     const accentColor = isCreative ? '#2563eb' : isAts ? '#1d4ed8' : '#0f766e'
-    const titleColor = isCreative ? '#7dd3fc' : isAts ? '#0f172a' : '#111111'
-    const bodyColor = isCreative ? '#e2e8f0' : '#333333'
+    const titleColor = isCreative ? '#7dd3fc' : isAts ? '#1c1917' : '#111111'
+    const bodyColor = isCreative ? '#e7e5e4' : '#333333'
 
     const ensureSpace = (neededSpace: number) => {
       if (y + neededSpace > maxY) {
@@ -86,7 +86,7 @@ export async function downloadPDF(profile: UserProfile, cvData: CVData, role: st
       y += compact ? 0 : 2
       doc.setFontSize(compact ? 8 : 8.5)
       doc.setFont('helvetica', 'bold')
-      doc.setTextColor(isCreative ? '#bae6fd' : isAts ? '#0f172a' : '#444444')
+      doc.setTextColor(isCreative ? '#bae6fd' : isAts ? '#1c1917' : '#444444')
       doc.text(title.toUpperCase(), M, y)
       y += compact ? 2.2 : 2.2
       doc.setDrawColor(isCreative ? '#60a5fa' : '#e5e7eb')
@@ -104,7 +104,7 @@ export async function downloadPDF(profile: UserProfile, cvData: CVData, role: st
     }
 
     const contact = [profile?.email, profile?.phone, profile?.location, profile?.linkedin].filter(Boolean).join('  |   ')
-    if (contact) line(contact, isCreative ? 7.2 : isAts ? 7 : 7.5, false, isCreative ? '#cbd5e1' : '#555555')
+    if (contact) line(contact, isCreative ? 7.2 : isAts ? 7 : 7.5, false, isCreative ? '#d6d3d1' : '#555555')
     y += 1
 
     if (isCreative) {
@@ -113,7 +113,7 @@ export async function downloadPDF(profile: UserProfile, cvData: CVData, role: st
       doc.line(M, y, M + TW * 0.55, y)
       y += 2.6
       section('Profile Snapshot', true)
-      line(profile?.headline || 'Creative-focused profile', 8.8, false, '#cbd5e1')
+      line(profile?.headline || 'Creative-focused profile', 8.8, false, '#d6d3d1')
       if (cvData?.summary) line(cvData.summary, 8.3, false, bodyColor)
     } else if (isAts) {
       section('Contact Information', true)
@@ -181,7 +181,7 @@ export async function downloadPDF(profile: UserProfile, cvData: CVData, role: st
         doc.setTextColor(bodyColor)
         doc.text(e.school || '', M, y)
         y += 3.6
-        if (e.note) line(e.note, 7.8, false, isCreative ? '#cbd5e1' : '#555555')
+        if (e.note) line(e.note, 7.8, false, isCreative ? '#d6d3d1' : '#555555')
         y += 0.8
       })
     }

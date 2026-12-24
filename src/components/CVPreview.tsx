@@ -10,7 +10,7 @@ export function CVPreview({ profile, cvData, templateId, containerRef, isMobile 
   const isCreative = templateId === 'creative'
   const accentColor = isCreative ? '#7dd3fc' : isAts ? '#2563eb' : '#0f766e'
   const containerStyle: React.CSSProperties = {
-    background: isCreative ? '#0f172a' : isAts ? '#f8fafc' : '#fff',
+    background: isCreative ? '#1c1917' : isAts ? '#f8fafc' : '#fff',
     color: isCreative ? '#f8fafc' : '#111',
     borderRadius: 16,
     padding: isCreative ? '34px 32px' : '40px 44px',
@@ -34,8 +34,8 @@ export function CVPreview({ profile, cvData, templateId, containerRef, isMobile 
   }
   const sectionHeadingProps = {
     titleStyle: {
-      color: isCreative ? '#bae6fd' : isAts ? '#0f172a' : accentColor,
-      borderColor: isCreative ? 'rgba(125, 211, 252, 0.3)' : isAts ? '#cbd5e1' : '#d1fae5',
+      color: isCreative ? '#bae6fd' : isAts ? '#1c1917' : accentColor,
+      borderColor: isCreative ? 'rgba(125, 211, 252, 0.3)' : isAts ? '#d6d3d1' : '#d1fae5',
       background: isModern ? 'linear-gradient(90deg, rgba(15,118,110,0.08), transparent)' : isCreative ? 'rgba(255,255,255,0.04)' : 'transparent',
       padding: isModern || isCreative ? '6px 8px' : '0 0 5px',
       borderRadius: isModern || isCreative ? 6 : undefined,
@@ -43,7 +43,7 @@ export function CVPreview({ profile, cvData, templateId, containerRef, isMobile 
       marginBottom: 10,
     },
     itemStyle: {
-      color: isCreative ? '#e2e8f0' : '#333',
+      color: isCreative ? '#e7e5e4' : '#333',
       background: isAts ? '#fff' : 'transparent',
     },
   }
@@ -52,8 +52,8 @@ export function CVPreview({ profile, cvData, templateId, containerRef, isMobile 
     <div>
       {isModern && <div style={{ height: 4, background: 'linear-gradient(90deg, #0f766e 0%, #34d399 100%)', borderRadius: 999, marginBottom: 16 }} />}
       <div style={headingStyle}>{profile.name}</div>
-      {profile.headline && <div style={{ fontSize: 13, color: isCreative ? '#cbd5e1' : '#444', marginBottom: 6, fontStyle: 'italic' }}>{profile.headline}</div>}
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '3px 14px', fontSize: 12, color: isCreative ? '#cbd5e1' : '#555', marginBottom: isCreative ? 16 : 22 }}>
+      {profile.headline && <div style={{ fontSize: 13, color: isCreative ? '#d6d3d1' : '#444', marginBottom: 6, fontStyle: 'italic' }}>{profile.headline}</div>}
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '3px 14px', fontSize: 12, color: isCreative ? '#d6d3d1' : '#555', marginBottom: isCreative ? 16 : 22 }}>
         {contact.map(c => <span key={c}>{c}</span>)}
       </div>
       {cvData.summary && <CVSection title="Professional Summary" styleOverride={sectionHeadingProps}>{<p style={{ fontSize: 13, color: sectionHeadingProps.itemStyle.color, lineHeight: 1.75, margin: 0 }}>{cvData.summary}</p>}</CVSection>}
@@ -65,7 +65,7 @@ export function CVPreview({ profile, cvData, templateId, containerRef, isMobile 
                 <strong style={{ fontFamily: 'Syne, sans-serif', fontSize: 14, color: isCreative ? '#f8fafc' : '#111' }}>{exp.title}</strong>
                 <span style={{ fontSize: 12, color: isCreative ? '#99a3b5' : '#777' }}>{exp.dates}</span>
               </div>
-              <div style={{ fontSize: 13, color: isCreative ? '#cbd5e1' : '#444', fontStyle: 'italic', marginBottom: 6 }}>{exp.company}{exp.location ? ` — ${exp.location}` : ''}</div>
+              <div style={{ fontSize: 13, color: isCreative ? '#d6d3d1' : '#444', fontStyle: 'italic', marginBottom: 6 }}>{exp.company}{exp.location ? ` — ${exp.location}` : ''}</div>
               <ul style={{ margin: 0, paddingLeft: 18 }}>
                 {exp.bullets?.map((b, j) => <li key={j} style={{ fontSize: 13, color: sectionHeadingProps.itemStyle.color, marginBottom: 3 }}>{b}</li>)}
               </ul>
@@ -81,7 +81,7 @@ export function CVPreview({ profile, cvData, templateId, containerRef, isMobile 
                 <strong style={{ fontFamily: 'Syne, sans-serif', fontSize: 14, color: isCreative ? '#f8fafc' : '#111' }}>{e.degree}</strong>
                 <span style={{ fontSize: 12, color: isCreative ? '#99a3b5' : '#777' }}>{e.year}</span>
               </div>
-              <div style={{ fontSize: 13, color: isCreative ? '#cbd5e1' : '#444', fontStyle: 'italic' }}>{e.school}</div>
+              <div style={{ fontSize: 13, color: isCreative ? '#d6d3d1' : '#444', fontStyle: 'italic' }}>{e.school}</div>
               {e.note && <div style={{ fontSize: 12, color: sectionHeadingProps.itemStyle.color, marginTop: 3 }}>{e.note}</div>}
             </div>
           ))}
@@ -115,16 +115,16 @@ export function CVPreview({ profile, cvData, templateId, containerRef, isMobile 
         <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '220px 1fr', gap: 24 }}>
           <div style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 14, padding: 18, alignSelf: 'start' }}>
             <div style={{ fontFamily: 'Syne, sans-serif', fontSize: 20, fontWeight: 800, color: '#7dd3fc', marginBottom: 8 }}>{profile.name}</div>
-            {profile.headline && <div style={{ fontSize: 12, color: '#cbd5e1', marginBottom: 12, lineHeight: 1.5 }}>{profile.headline}</div>}
+            {profile.headline && <div style={{ fontSize: 12, color: '#d6d3d1', marginBottom: 12, lineHeight: 1.5 }}>{profile.headline}</div>}
             <div style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 1.4, color: '#bae6fd', marginBottom: 8 }}>Contact</div>
-            <div style={{ display: 'grid', gap: 4, fontSize: 12, color: '#e2e8f0' }}>
+            <div style={{ display: 'grid', gap: 4, fontSize: 12, color: '#e7e5e4' }}>
               {contact.map(c => <span key={c}>{c}</span>)}
             </div>
             {cvData.skills?.length > 0 && (
               <div style={{ marginTop: 16 }}>
                 <div style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 1.4, color: '#bae6fd', marginBottom: 8 }}>Skills</div>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-                  {cvData.skills.map(s => <span key={s} style={{ background: '#1e293b', borderRadius: 999, padding: '4px 8px', fontSize: 11, color: '#e2e8f0' }}>{s}</span>)}
+                  {cvData.skills.map(s => <span key={s} style={{ background: '#1e293b', borderRadius: 999, padding: '4px 8px', fontSize: 11, color: '#e7e5e4' }}>{s}</span>)}
                 </div>
               </div>
             )}

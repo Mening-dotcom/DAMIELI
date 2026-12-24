@@ -28,7 +28,7 @@ function PrepApplyButton({ job }: { job: JobListing }) {
   return (
     <button onClick={click} disabled={st === 'busy' || st === 'queued'}
       title="DAMIELI's agent fills the application form with your profile and CV, then waits for YOU to review and submit. Nothing is sent without you."
-      style={{ padding: '9px 14px', borderRadius: 10, fontSize: 12, fontWeight: 700, cursor: st === 'queued' ? 'default' : 'pointer', border: '1px solid #c7b3f7', background: st === 'queued' ? '#f0fdf4' : 'linear-gradient(90deg,#f5f0ff,#fdf0f8)', color: st === 'queued' ? '#15803d' : st === 'error' ? '#b91c1c' : '#6d28d9' }}>
+      style={{ padding: '9px 14px', borderRadius: 10, fontSize: 12, fontWeight: 700, cursor: st === 'queued' ? 'default' : 'pointer', border: '1px solid #fdba74', background: st === 'queued' ? '#f0fdf4' : 'linear-gradient(90deg,#fff7ed,#fffbeb)', color: st === 'queued' ? '#15803d' : st === 'error' ? '#b91c1c' : '#c2410c' }}>
       {label}
     </button>
   )
@@ -63,8 +63,8 @@ export function JobsTab({ jobsList, jobsLoading, jobsError, jobsSources, matchin
           const [dragX, setDragX] = React.useState(0)
           const [lastOpened, setLastOpened] = React.useState<{ title: string; url: string } | null>(null)
           const dragStart = React.useRef<number | null>(null)
-          const pagerBtn = (active: boolean): React.CSSProperties => ({ minWidth: 34, padding: '7px 10px', borderRadius: 8, border: '1px solid ' + (active ? '#4f46e5' : '#cbd5e1'), background: active ? '#4f46e5' : '#fff', color: active ? '#fff' : '#0f172a', fontSize: 12, fontWeight: 600, cursor: 'pointer' })
-          const statusBtn = (active: boolean): React.CSSProperties => ({ padding: '9px 12px', borderRadius: 10, fontSize: 12, fontWeight: 600, cursor: 'pointer', border: '1px solid ' + (active ? '#4f46e5' : '#dfe4f3'), background: active ? '#eef2ff' : '#fff', color: active ? '#4f46e5' : '#64748b' })
+          const pagerBtn = (active: boolean): React.CSSProperties => ({ minWidth: 34, padding: '7px 10px', borderRadius: 8, border: '1px solid ' + (active ? '#ea580c' : '#d6d3d1'), background: active ? '#ea580c' : '#fff', color: active ? '#fff' : '#1c1917', fontSize: 12, fontWeight: 600, cursor: 'pointer' })
+          const statusBtn = (active: boolean): React.CSSProperties => ({ padding: '9px 12px', borderRadius: 10, fontSize: 12, fontWeight: 600, cursor: 'pointer', border: '1px solid ' + (active ? '#ea580c' : '#f3e3d3'), background: active ? '#fff7ed' : '#fff', color: active ? '#ea580c' : '#78716c' })
           const statusOf = (j: JobListing) => jobStatusMap[String(j.url || j.title || '')]
           // "all" shows everything EXCEPT jobs you've hidden; the other tabs show
           // exactly that status (saved / applied / hidden).
@@ -88,8 +88,8 @@ export function JobsTab({ jobsList, jobsLoading, jobsError, jobsSources, matchin
           <div>
             <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', marginBottom: 18 }}>
               <div>
-                <h1 style={{ fontFamily: 'Syne', fontSize: 26, fontWeight: 800, margin: 0, color: '#0b3d91' }}>Jobs for you</h1>
-                <p style={{ color: '#475569', margin: '6px 0 0', fontSize: 14 }}>
+                <h1 style={{ fontFamily: 'Syne', fontSize: 26, fontWeight: 800, margin: 0, color: '#7c2d12' }}>Jobs for you</h1>
+                <p style={{ color: '#57534e', margin: '6px 0 0', fontSize: 14 }}>
                   {jobsLoading
                     ? 'Searching…'
                     : jobsError
@@ -98,9 +98,9 @@ export function JobsTab({ jobsList, jobsLoading, jobsError, jobsSources, matchin
                 </p>
               </div>
               {!(deck && jobView === 'all') && <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                <button onClick={scoreMatches} disabled={matching || jobsLoading || !jobsList.length} style={{ ...primaryBtnStyle, background: 'linear-gradient(135deg,#6366f1,#8b5cf6)', color: '#fff', boxShadow: 'none', opacity: matching || jobsLoading || !jobsList.length ? 0.6 : 1 }}>{matching ? `⏳ Matching… ${matchProgress}` : '⭐ Smart match'}</button>
+                <button onClick={scoreMatches} disabled={matching || jobsLoading || !jobsList.length} style={{ ...primaryBtnStyle, background: 'linear-gradient(135deg,#f97316,#fb923c)', color: '#fff', boxShadow: 'none', opacity: matching || jobsLoading || !jobsList.length ? 0.6 : 1 }}>{matching ? `⏳ Matching… ${matchProgress}` : '⭐ Smart match'}</button>
                 <button onClick={() => loadJobs()} disabled={jobsLoading || matching} style={{ ...primaryBtnStyle, opacity: jobsLoading || matching ? 0.6 : 1 }}>↻ Refresh</button>
-                <button onClick={exportApplyList} disabled={!jobsList.length || matching} title="Download your Saved jobs as jobs.json for the Apply Assistant" style={{ ...primaryBtnStyle, background: '#fff', color: '#4f46e5', border: '1px solid #c7d2fe', boxShadow: 'none', opacity: !jobsList.length || matching ? 0.6 : 1 }}>⤓ Export apply list</button>
+                <button onClick={exportApplyList} disabled={!jobsList.length || matching} title="Download your Saved jobs as jobs.json for the Apply Assistant" style={{ ...primaryBtnStyle, background: '#fff', color: '#ea580c', border: '1px solid #fed7aa', boxShadow: 'none', opacity: !jobsList.length || matching ? 0.6 : 1 }}>⤓ Export apply list</button>
                 <label title="Add the Costa-Rica jobs scraped by the local Apply Assistant (jobs.json) so they get AI-scored here" style={{ ...primaryBtnStyle, background: '#fff', color: '#15803d', border: '1px solid #bbf7d0', boxShadow: 'none', cursor: 'pointer', opacity: matching ? 0.6 : 1 }}>
                   ⤒ Import CR jobs
                   <input type="file" accept=".json,application/json" style={{ display: 'none' }} onChange={onImportJobs} disabled={matching} />
@@ -110,28 +110,28 @@ export function JobsTab({ jobsList, jobsLoading, jobsError, jobsSources, matchin
 
             <div style={{ display: 'flex', gap: 8, marginBottom: 12, flexWrap: 'wrap', alignItems: 'center' }}>
               {(['all', 'saved', 'applied', 'hidden'] as const).map((v) => (
-                <button key={v} onClick={() => { setJobView(v); setJobsPage(1); setExpandedJob(null) }} style={{ padding: '6px 14px', borderRadius: 999, fontSize: 12, fontWeight: 700, cursor: 'pointer', textTransform: 'capitalize', border: '1px solid ' + (jobView === v ? '#4f46e5' : '#dfe4f3'), background: jobView === v ? '#4f46e5' : '#fff', color: jobView === v ? '#fff' : '#475569' }}>{v}</button>
+                <button key={v} onClick={() => { setJobView(v); setJobsPage(1); setExpandedJob(null) }} style={{ padding: '6px 14px', borderRadius: 999, fontSize: 12, fontWeight: 700, cursor: 'pointer', textTransform: 'capitalize', border: '1px solid ' + (jobView === v ? '#ea580c' : '#f3e3d3'), background: jobView === v ? '#ea580c' : '#fff', color: jobView === v ? '#fff' : '#57534e' }}>{v}</button>
               ))}
-              <div style={{ width: 1, height: 20, background: '#dfe4f3', margin: '0 2px' }} />
-              <button onClick={() => { const v = !deck; setDeck(v); try { window.localStorage.setItem('damieli_deck_mode', v ? 'on' : 'off') } catch { /* ignore */ } }} style={{ padding: '6px 14px', borderRadius: 999, fontSize: 12, fontWeight: 700, cursor: 'pointer', border: '1px solid ' + (deck ? '#ec4899' : '#dfe4f3'), background: deck ? '#fdf2f8' : '#fff', color: deck ? '#be185d' : '#475569' }}>{deck ? '🃏 Uno por uno' : '≡ Lista'}</button>
+              <div style={{ width: 1, height: 20, background: '#f3e3d3', margin: '0 2px' }} />
+              <button onClick={() => { const v = !deck; setDeck(v); try { window.localStorage.setItem('damieli_deck_mode', v ? 'on' : 'off') } catch { /* ignore */ } }} style={{ padding: '6px 14px', borderRadius: 999, fontSize: 12, fontWeight: 700, cursor: 'pointer', border: '1px solid ' + (deck ? '#f59e0b' : '#f3e3d3'), background: deck ? '#fff7ed' : '#fff', color: deck ? '#c2410c' : '#57534e' }}>{deck ? '🃏 Uno por uno' : '≡ Lista'}</button>
               <button
                 onClick={() => { const next = { ...searchPrefs, onlyApplyable: !searchPrefs.onlyApplyable }; setSearchPrefs(next); setJobsPage(1); try { window.localStorage.setItem('damieli_search_prefs', JSON.stringify(next)) } catch { /* ignore */ } }}
                 title="Hide jobs that require US work authorization. Turn off if you can legally work in the US."
-                style={{ padding: '6px 14px', borderRadius: 999, fontSize: 12, fontWeight: 700, cursor: 'pointer', border: '1px solid ' + (searchPrefs.onlyApplyable ? '#16a34a' : '#dfe4f3'), background: searchPrefs.onlyApplyable ? '#dcfce7' : '#fff', color: searchPrefs.onlyApplyable ? '#15803d' : '#475569' }}
+                style={{ padding: '6px 14px', borderRadius: 999, fontSize: 12, fontWeight: 700, cursor: 'pointer', border: '1px solid ' + (searchPrefs.onlyApplyable ? '#16a34a' : '#f3e3d3'), background: searchPrefs.onlyApplyable ? '#dcfce7' : '#fff', color: searchPrefs.onlyApplyable ? '#15803d' : '#57534e' }}
               >🌎 Apply from Costa Rica {searchPrefs.onlyApplyable ? 'ON' : 'OFF'}</button>
               <button
                 onClick={() => { const next = { ...searchPrefs, directOnly: searchPrefs.directOnly === false ? true : false }; setSearchPrefs(next); setJobsPage(1); try { window.localStorage.setItem('damieli_search_prefs', JSON.stringify(next)) } catch { /* ignore */ } }}
                 title="Only jobs on supported ATS platforms (Greenhouse, Lever, Ashby, SmartRecruiters, Amazon) — the ones DAMIELI can apply to directly."
-                style={{ padding: '6px 14px', borderRadius: 999, fontSize: 12, fontWeight: 700, cursor: 'pointer', border: '1px solid ' + (searchPrefs.directOnly !== false ? '#7c3aed' : '#dfe4f3'), background: searchPrefs.directOnly !== false ? '#f3e8ff' : '#fff', color: searchPrefs.directOnly !== false ? '#6d28d9' : '#475569' }}
+                style={{ padding: '6px 14px', borderRadius: 999, fontSize: 12, fontWeight: 700, cursor: 'pointer', border: '1px solid ' + (searchPrefs.directOnly !== false ? '#ff6b00' : '#f3e3d3'), background: searchPrefs.directOnly !== false ? '#ffedd5' : '#fff', color: searchPrefs.directOnly !== false ? '#c2410c' : '#57534e' }}
               >⚡ Direct apply {searchPrefs.directOnly !== false ? 'ON' : 'OFF'}</button>
               {searchPrefs.onlyApplyable && hiddenUsOnly > 0 && (
-                <span style={{ fontSize: 12, color: '#64748b' }}>{hiddenUsOnly} US-only hidden</span>
+                <span style={{ fontSize: 12, color: '#78716c' }}>{hiddenUsOnly} US-only hidden</span>
               )}
             </div>
 
             {matching && (
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10, background: '#eef2ff', border: '1px solid #c7d2fe', borderRadius: 12, padding: '12px 16px', marginBottom: 12, fontSize: 13, color: '#4f46e5', fontWeight: 600 }}>
-                <span style={{ width: 14, height: 14, border: '2px solid #c7d2fe', borderTopColor: '#4f46e5', borderRadius: '50%', animation: 'spin 0.7s linear infinite', display: 'inline-block', flexShrink: 0 }} />
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, background: '#fff7ed', border: '1px solid #fed7aa', borderRadius: 12, padding: '12px 16px', marginBottom: 12, fontSize: 13, color: '#ea580c', fontWeight: 600 }}>
+                <span style={{ width: 14, height: 14, border: '2px solid #fed7aa', borderTopColor: '#ea580c', borderRadius: '50%', animation: 'spin 0.7s linear infinite', display: 'inline-block', flexShrink: 0 }} />
                 Smart match running — batch {matchProgress}. Scores appear on each job as they finish; the list re-sorts by best fit when done.
               </div>
             )}
@@ -139,7 +139,7 @@ export function JobsTab({ jobsList, jobsLoading, jobsError, jobsSources, matchin
               const deckJobs = viewed.filter((j) => !statusOf(j)) // solo sin decidir
               const i = Math.min(deckIdx, Math.max(0, deckJobs.length - 1))
               const job = deckJobs[i]
-              if (!job) return <p style={{ color: '#64748b', textAlign: 'center' }}>No hay más trabajos con tus filtros — ajustá la encuesta en Settings o dale ↻ Refresh.</p>
+              if (!job) return <p style={{ color: '#78716c', textAlign: 'center' }}>No hay más trabajos con tus filtros — ajustá la encuesta en Settings o dale ↻ Refresh.</p>
               const goNext = () => setDeckIdx(Math.min(i + 1, Math.max(0, deckJobs.length - 1)))
               const goPrev = () => setDeckIdx(Math.max(0, i - 1))
               // Swipe derecha (decisión Steven 2026-12-24): por ahora ABRE el job en
@@ -150,30 +150,30 @@ export function JobsTab({ jobsList, jobsLoading, jobsError, jobsSources, matchin
                 setLastOpened({ title: job.title, url: job.url }) // el movil bloquea window.open tras un drag → banner con link real
                 markJob(job, 'saved')
               }
-              const navBtn: React.CSSProperties = { padding: '9px 16px', borderRadius: 10, border: '1px solid #cbd5e1', background: '#fff', color: '#334155', fontSize: 13, fontWeight: 600, cursor: 'pointer' }
+              const navBtn: React.CSSProperties = { padding: '9px 16px', borderRadius: 10, border: '1px solid #d6d3d1', background: '#fff', color: '#44403c', fontSize: 13, fontWeight: 600, cursor: 'pointer' }
               return (
                 <div style={{ maxWidth: 680, margin: '0 auto' }}>
                   {lastOpened && (
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px', borderRadius: 12, background: '#f0fdf4', border: '1px solid #bbf7d0', marginBottom: 10 }}>
                       <span style={{ fontSize: 13, color: '#15803d', fontWeight: 600, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>★ Guardado: {lastOpened.title}</span>
                       <a href={lastOpened.url} target="_blank" rel="noopener noreferrer" onClick={() => setLastOpened(null)} style={{ fontSize: 13, fontWeight: 800, color: '#fff', background: '#15803d', padding: '8px 12px', borderRadius: 10, textDecoration: 'none', whiteSpace: 'nowrap' }}>Abrir para aplicar ↗</a>
-                      <button onClick={() => setLastOpened(null)} style={{ border: 'none', background: 'transparent', color: '#64748b', cursor: 'pointer', fontSize: 15 }}>✕</button>
+                      <button onClick={() => setLastOpened(null)} style={{ border: 'none', background: 'transparent', color: '#78716c', cursor: 'pointer', fontSize: 15 }}>✕</button>
                     </div>
                   )}
-                  <div style={{ textAlign: 'center', fontSize: 12, fontWeight: 700, color: '#64748b', marginBottom: 6 }}>{i + 1} de {deckJobs.length}{i > 0 && i % 10 === 0 ? ' · 🔥 ¡' + i + ' revisados, seguí así!' : ''} <span style={{ fontWeight: 500 }}>· deslizá → aplicar · ← descartar</span></div>
-                  <div style={{ height: 5, borderRadius: 999, background: '#eef2f7', marginBottom: 12, overflow: 'hidden' }}>
-                    <div style={{ height: '100%', width: `${Math.round(((i + 1) / Math.max(1, deckJobs.length)) * 100)}%`, background: 'linear-gradient(90deg,#4f46e5,#ec4899)', borderRadius: 999, transition: 'width 0.25s ease' }} />
+                  <div style={{ textAlign: 'center', fontSize: 12, fontWeight: 700, color: '#78716c', marginBottom: 6 }}>{i + 1} de {deckJobs.length}{i > 0 && i % 10 === 0 ? ' · 🔥 ¡' + i + ' revisados, seguí así!' : ''} <span style={{ fontWeight: 500 }}>· deslizá → aplicar · ← descartar</span></div>
+                  <div style={{ height: 5, borderRadius: 999, background: '#f6ece2', marginBottom: 12, overflow: 'hidden' }}>
+                    <div style={{ height: '100%', width: `${Math.round(((i + 1) / Math.max(1, deckJobs.length)) * 100)}%`, background: 'linear-gradient(90deg,#ea580c,#f59e0b)', borderRadius: 999, transition: 'width 0.25s ease' }} />
                   </div>
                   <div
                     onPointerDown={(e) => { dragStart.current = e.clientX; try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId) } catch { /* ignore */ } }}
                     onPointerMove={(e) => { if (dragStart.current !== null) setDragX(e.clientX - dragStart.current) }}
                     onPointerUp={() => { const dx = dragX; dragStart.current = null; setDragX(0); if (dx < -90) markJob(job, 'hidden'); else if (dx > 90) rightSwipe() }}
                     onPointerCancel={() => { dragStart.current = null; setDragX(0) }}
-                    style={{ position: 'relative', touchAction: 'pan-y', userSelect: 'none', cursor: 'grab', transform: `translateX(${dragX}px) rotate(${dragX / 22}deg)`, transition: dragStart.current !== null ? 'none' : 'transform 0.25s ease', border: '1px solid rgba(0,0,0,0.08)', borderRadius: 16, padding: 22, background: '#fff', boxShadow: '0 10px 34px rgba(15,23,42,0.10)' }}>
+                    style={{ position: 'relative', touchAction: 'pan-y', userSelect: 'none', cursor: 'grab', transform: `translateX(${dragX}px) rotate(${dragX / 22}deg)`, transition: dragStart.current !== null ? 'none' : 'transform 0.25s ease', border: '1px solid rgba(0,0,0,0.08)', borderRadius: 16, padding: 22, background: '#fff', boxShadow: '0 10px 34px rgba(28,25,23,0.10)' }}>
                     {dragX < -20 && <div style={{ position: 'absolute', top: 16, right: 18, fontFamily: 'Syne', fontSize: 26, fontWeight: 800, color: '#b91c1c', border: '3px solid #b91c1c', borderRadius: 10, padding: '2px 12px', transform: 'rotate(10deg)', opacity: Math.min(1, -dragX / 110), pointerEvents: 'none' }}>✗ NO</div>}
                     {dragX > 20 && <div style={{ position: 'absolute', top: 16, left: 18, fontFamily: 'Syne', fontSize: 26, fontWeight: 800, color: '#15803d', border: '3px solid #15803d', borderRadius: 10, padding: '2px 12px', transform: 'rotate(-10deg)', opacity: Math.min(1, dragX / 110), pointerEvents: 'none' }}>→ APLICAR</div>}
-                    <div style={{ fontWeight: 800, fontSize: 19, color: '#0f172a', fontFamily: 'Syne' }}>{job.title}</div>
-                    <div style={{ color: '#64748b', fontSize: 14, marginTop: 2 }}>{job.company} · <span style={{ textTransform: 'capitalize' }}>{job.source}</span></div>
+                    <div style={{ fontWeight: 800, fontSize: 19, color: '#1c1917', fontFamily: 'Syne' }}>{job.title}</div>
+                    <div style={{ color: '#78716c', fontSize: 14, marginTop: 2 }}>{job.company} · <span style={{ textTransform: 'capitalize' }}>{job.source}</span></div>
                     {typeof job.score === 'number' && <ScoreBadge score={job.score} reason={job.reason} />}
                     <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10 }}>
                       <EligibilityBadge aiEligible={job.aiEligible} aiEligReason={job.aiEligReason} eligibility={job.eligibility} />
@@ -181,13 +181,13 @@ export function JobsTab({ jobsList, jobsLoading, jobsError, jobsSources, matchin
                         ? <span style={{ fontSize: 11, fontWeight: 800, padding: '3px 10px', borderRadius: 999, background: '#dcfce7', color: '#15803d' }}>⚡ Easy apply — DAMIELI llena el formulario</span>
                         : applyPlatform(job.url)
                           ? <span style={{ fontSize: 11, fontWeight: 700, padding: '3px 10px', borderRadius: 999, background: '#fef3c7', color: '#b45309' }}>🔑 Directo, pide cuenta · {applyPlatform(job.url)}</span>
-                          : <span style={{ fontSize: 11, fontWeight: 700, padding: '3px 10px', borderRadius: 999, background: '#e2e8f0', color: '#475569' }}>🌐 Se aplica en el sitio</span>}
-                      {job.postedAt && (() => { const d = Math.floor((Date.now() - new Date(job.postedAt).getTime()) / 864e5); return isNaN(d) ? null : <span style={{ fontSize: 11, padding: '3px 9px', borderRadius: 999, background: 'rgba(0,0,0,0.06)', color: '#334155' }}>{d <= 0 ? 'hoy' : d === 1 ? 'ayer' : `hace ${d} días`}</span> })()}
+                          : <span style={{ fontSize: 11, fontWeight: 700, padding: '3px 10px', borderRadius: 999, background: '#e7e5e4', color: '#57534e' }}>🌐 Se aplica en el sitio</span>}
+                      {job.postedAt && (() => { const d = Math.floor((Date.now() - new Date(job.postedAt).getTime()) / 864e5); return isNaN(d) ? null : <span style={{ fontSize: 11, padding: '3px 9px', borderRadius: 999, background: 'rgba(0,0,0,0.06)', color: '#44403c' }}>{d <= 0 ? 'hoy' : d === 1 ? 'ayer' : `hace ${d} días`}</span> })()}
                       {[job.remoteType, job.location, job.salaryText].filter(Boolean).map((tag, k) => (
-                        <span key={k} style={{ fontSize: 11, padding: '3px 9px', borderRadius: 999, background: 'rgba(0,0,0,0.06)', color: '#334155' }}>{tag}</span>
+                        <span key={k} style={{ fontSize: 11, padding: '3px 9px', borderRadius: 999, background: 'rgba(0,0,0,0.06)', color: '#44403c' }}>{tag}</span>
                       ))}
                     </div>
-                    <div style={{ marginTop: 14, fontSize: 13, color: '#334155', lineHeight: 1.55, whiteSpace: 'pre-wrap', maxHeight: 240, overflow: 'auto', borderTop: '1px solid #eef2f7', paddingTop: 12 }}>
+                    <div style={{ marginTop: 14, fontSize: 13, color: '#44403c', lineHeight: 1.55, whiteSpace: 'pre-wrap', maxHeight: 240, overflow: 'auto', borderTop: '1px solid #f6ece2', paddingTop: 12 }}>
                       {job.description ? String(job.description).slice(0, 2500) : 'Sin descripción — abrila con Open & Apply.'}
                     </div>
                     <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 16 }}>
@@ -195,7 +195,7 @@ export function JobsTab({ jobsList, jobsLoading, jobsError, jobsSources, matchin
                       <button onClick={() => { markJob(job, 'saved'); goNext() }} style={statusBtn(statusOf(job) === 'saved')}>{statusOf(job) === 'saved' ? '★ Saved' : '☆ Guardar'}</button>
                       <PrepApplyButton job={job} />
                       <button onClick={() => onCreateCV(job)} style={primaryBtnStyle}>Create CV →</button>
-                      <a href={job.url} target="_blank" rel="noopener noreferrer" style={{ padding: '10px 14px', borderRadius: 10, background: '#f1f5f9', color: '#0f172a', border: '1px solid #e2e8f0', fontSize: 13, fontWeight: 600, textDecoration: 'none' }}>Open &amp; Apply →</a>
+                      <a href={job.url} target="_blank" rel="noopener noreferrer" style={{ padding: '10px 14px', borderRadius: 10, background: '#f5f5f4', color: '#1c1917', border: '1px solid #e7e5e4', fontSize: 13, fontWeight: 600, textDecoration: 'none' }}>Open &amp; Apply →</a>
                     </div>
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 14 }}>
@@ -211,27 +211,27 @@ export function JobsTab({ jobsList, jobsLoading, jobsError, jobsSources, matchin
                 const open = expandedJob === idx
                 return (
                 <div key={idx} style={{ border: '1px solid rgba(0,0,0,0.08)', borderRadius: 12, padding: 14, background: '#fff' }}>
-                  <div style={{ fontWeight: 700, fontSize: 15, color: '#0f172a' }}>{job.title}</div>
-                  <div style={{ color: '#64748b', fontSize: 13 }}>{job.company} · <span style={{ textTransform: 'capitalize' }}>{job.source}</span></div>
+                  <div style={{ fontWeight: 700, fontSize: 15, color: '#1c1917' }}>{job.title}</div>
+                  <div style={{ color: '#78716c', fontSize: 13 }}>{job.company} · <span style={{ textTransform: 'capitalize' }}>{job.source}</span></div>
                   {typeof job.score === 'number' && <ScoreBadge score={job.score} reason={job.reason} />}
                   <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
                     <EligibilityBadge aiEligible={job.aiEligible} aiEligReason={job.aiEligReason} eligibility={job.eligibility} />
-                    {applyPlatform(job.url) && <span style={{ fontSize: 11, fontWeight: 700, padding: '3px 9px', borderRadius: 999, background: '#f3e8ff', color: '#6d28d9' }}>⚡ Direct · {applyPlatform(job.url)}</span>}
+                    {applyPlatform(job.url) && <span style={{ fontSize: 11, fontWeight: 700, padding: '3px 9px', borderRadius: 999, background: '#ffedd5', color: '#c2410c' }}>⚡ Direct · {applyPlatform(job.url)}</span>}
                     {[job.remoteType, job.location, job.salaryText].filter(Boolean).map((tag, k) => (
-                      <span key={k} style={{ fontSize: 11, padding: '3px 9px', borderRadius: 999, background: 'rgba(0,0,0,0.06)', color: '#334155' }}>{tag}</span>
+                      <span key={k} style={{ fontSize: 11, padding: '3px 9px', borderRadius: 999, background: 'rgba(0,0,0,0.06)', color: '#44403c' }}>{tag}</span>
                     ))}
                   </div>
                   <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 12 }}>
                     <button onClick={() => onCreateCV(job)} style={primaryBtnStyle}>Create tailored CV →</button>
                     <PrepApplyButton job={job} />
-                    <a href={job.url} target="_blank" rel="noopener noreferrer" style={{ padding: '9px 14px', borderRadius: 10, background: '#f1f5f9', color: '#0f172a', border: '1px solid #e2e8f0', fontSize: 12, fontWeight: 600, textDecoration: 'none' }}>Open &amp; Apply →</a>
-                    <button onClick={() => setExpandedJob(open ? null : idx)} style={{ padding: '9px 14px', borderRadius: 10, background: 'transparent', color: '#4f46e5', border: '1px solid #cbd5e1', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>{open ? 'Hide details' : 'Details'}</button>
+                    <a href={job.url} target="_blank" rel="noopener noreferrer" style={{ padding: '9px 14px', borderRadius: 10, background: '#f5f5f4', color: '#1c1917', border: '1px solid #e7e5e4', fontSize: 12, fontWeight: 600, textDecoration: 'none' }}>Open &amp; Apply →</a>
+                    <button onClick={() => setExpandedJob(open ? null : idx)} style={{ padding: '9px 14px', borderRadius: 10, background: 'transparent', color: '#ea580c', border: '1px solid #d6d3d1', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>{open ? 'Hide details' : 'Details'}</button>
                     <button onClick={() => markJob(job, 'saved')} style={statusBtn(statusOf(job) === 'saved')}>{statusOf(job) === 'saved' ? '★ Saved' : '☆ Save'}</button>
                     <button onClick={() => markJob(job, 'applied')} style={statusBtn(statusOf(job) === 'applied')}>{statusOf(job) === 'applied' ? '✓ Applied' : 'Mark applied'}</button>
-                    <button onClick={() => markJob(job, 'hidden')} title="Can't apply to this one? Hide it so it stops showing up." style={{ ...statusBtn(statusOf(job) === 'hidden'), marginLeft: 'auto', color: statusOf(job) === 'hidden' ? '#4f46e5' : '#b91c1c', borderColor: statusOf(job) === 'hidden' ? '#4f46e5' : '#fecaca' }}>{statusOf(job) === 'hidden' ? '↩ Unhide' : "🚫 Can't apply"}</button>
+                    <button onClick={() => markJob(job, 'hidden')} title="Can't apply to this one? Hide it so it stops showing up." style={{ ...statusBtn(statusOf(job) === 'hidden'), marginLeft: 'auto', color: statusOf(job) === 'hidden' ? '#ea580c' : '#b91c1c', borderColor: statusOf(job) === 'hidden' ? '#ea580c' : '#fecaca' }}>{statusOf(job) === 'hidden' ? '↩ Unhide' : "🚫 Can't apply"}</button>
                   </div>
                   {open && (
-                    <div style={{ marginTop: 12, paddingTop: 12, borderTop: '1px solid #eef2f7', fontSize: 13, color: '#334155', lineHeight: 1.5, whiteSpace: 'pre-wrap', maxHeight: 280, overflow: 'auto' }}>
+                    <div style={{ marginTop: 12, paddingTop: 12, borderTop: '1px solid #f6ece2', fontSize: 13, color: '#44403c', lineHeight: 1.5, whiteSpace: 'pre-wrap', maxHeight: 280, overflow: 'auto' }}>
                       {job.description ? String(job.description).slice(0, 4000) : 'No description provided.'}
                     </div>
                   )}
@@ -239,7 +239,7 @@ export function JobsTab({ jobsList, jobsLoading, jobsError, jobsSources, matchin
                 )
               })}
               {!jobsLoading && !jobsError && jobsList.length === 0 && (
-                <p style={{ color: '#64748b' }}>No jobs loaded yet — hit Refresh.</p>
+                <p style={{ color: '#78716c' }}>No jobs loaded yet — hit Refresh.</p>
               )}
             </div>
 

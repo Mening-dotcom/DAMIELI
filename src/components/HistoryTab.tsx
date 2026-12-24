@@ -18,24 +18,24 @@ export function HistoryTab({ history, stats, profile, serverHistory, isMobile, e
   return (
           <div className="fade-in">
             <div style={{ marginBottom: 24 }}>
-              <h1 style={{ fontSize: 26, fontWeight: 800, letterSpacing: -0.5, marginBottom: 4, color: '#0b3d91' }}>History</h1>
-              <p style={{ color: '#0b3d91', fontSize: 13 }}>All your generated CVs — {stats.totalTimeSaved} minutes saved so far</p>
-              <p style={{ color: '#0b3d91', fontSize: 12, marginTop: 6 }}>Choose English or Spanish before generating your CV.</p>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 10, fontSize: 12, color: '#0b3d91' }}>
+              <h1 style={{ fontSize: 26, fontWeight: 800, letterSpacing: -0.5, marginBottom: 4, color: '#7c2d12' }}>History</h1>
+              <p style={{ color: '#7c2d12', fontSize: 13 }}>All your generated CVs — {stats.totalTimeSaved} minutes saved so far</p>
+              <p style={{ color: '#7c2d12', fontSize: 12, marginTop: 6 }}>Choose English or Spanish before generating your CV.</p>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 10, fontSize: 12, color: '#7c2d12' }}>
                 <span>{serverHistory.length} records stored on the server</span>
-                <button onClick={onRefreshServer} style={{ border: '1px solid #0b3d91', background: 'transparent', color: '#0b3d91', borderRadius: 8, padding: '5px 10px', cursor: 'pointer' }}>Refresh server history</button>
+                <button onClick={onRefreshServer} style={{ border: '1px solid #7c2d12', background: 'transparent', color: '#7c2d12', borderRadius: 8, padding: '5px 10px', cursor: 'pointer' }}>Refresh server history</button>
               </div>
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: responsiveTwoColGrid, gap: 12, marginBottom: 20 }}>
               <div style={{ padding: '18px 20px', borderRadius: 18, background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)' }}>
-                <div style={{ fontSize: 12, color: '#0b3d91', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 6 }}>Local history</div>
-                <div style={{ fontSize: 22, fontWeight: 800, color: '#0b3d91' }}>{history.length}</div>
-                <div style={{ fontSize: 12, color: '#0b3d91', marginTop: 6 }}>CVs stored in this browser.</div>
+                <div style={{ fontSize: 12, color: '#7c2d12', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 6 }}>Local history</div>
+                <div style={{ fontSize: 22, fontWeight: 800, color: '#7c2d12' }}>{history.length}</div>
+                <div style={{ fontSize: 12, color: '#7c2d12', marginTop: 6 }}>CVs stored in this browser.</div>
               </div>
               <div style={{ padding: '18px 20px', borderRadius: 18, background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)' }}>
-                <div style={{ fontSize: 12, color: '#0b3d91', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 6 }}>Server history</div>
-                <div style={{ fontSize: 22, fontWeight: 800, color: '#0b3d91' }}>{serverHistory.length}</div>
-                <div style={{ fontSize: 12, color: '#0b3d91', marginTop: 6 }}>CVs backed up to your account.</div>
+                <div style={{ fontSize: 12, color: '#7c2d12', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 6 }}>Server history</div>
+                <div style={{ fontSize: 22, fontWeight: 800, color: '#7c2d12' }}>{serverHistory.length}</div>
+                <div style={{ fontSize: 12, color: '#7c2d12', marginTop: 6 }}>CVs backed up to your account.</div>
               </div>
             </div>
 

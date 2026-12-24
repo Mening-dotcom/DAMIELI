@@ -7,10 +7,10 @@ export type Screen = 'home' | 'jobs' | 'settings' | 'profile' | 'generate' | 'hi
 
 // ─── Style constants ───────────────────────────────────────────────
 // ─── Style constants ───────────────────────────────────────────────
-export const inputStyle: React.CSSProperties = { width: '100%', background: '#ffffff', border: '1px solid #dfe4f3', borderRadius: 10, padding: '11px 14px', color: '#0e1430', fontFamily: 'DM Sans', fontSize: 13, outline: 'none' }
+export const inputStyle: React.CSSProperties = { width: '100%', background: '#ffffff', border: '1px solid #f3e3d3', borderRadius: 10, padding: '11px 14px', color: '#1c1917', fontFamily: 'DM Sans', fontSize: 13, outline: 'none' }
 export const textareaStyle: React.CSSProperties = { ...inputStyle, resize: 'vertical', minHeight: 120 }
-export const primaryBtnStyle: React.CSSProperties = { padding: '11px 18px', borderRadius: 12, background: 'linear-gradient(135deg, #4f46e5 0%, #ec4899 100%)', color: '#fff', border: 'none', cursor: 'pointer', fontFamily: 'DM Sans', fontSize: 13, fontWeight: 700, boxShadow: '0 10px 26px rgba(79,70,229,0.30)' }
-export const ghostBtnStyle: React.CSSProperties = { padding: '9px 14px', borderRadius: 10, background: '#ffffff', color: '#4f46e5', border: '1px solid #dfe4f3', cursor: 'pointer', fontFamily: 'DM Sans', fontSize: 12, fontWeight: 600 }
+export const primaryBtnStyle: React.CSSProperties = { padding: '11px 18px', borderRadius: 12, background: 'linear-gradient(135deg, #ea580c 0%, #f59e0b 100%)', color: '#fff', border: 'none', cursor: 'pointer', fontFamily: 'DM Sans', fontSize: 13, fontWeight: 700, boxShadow: '0 10px 26px rgba(234,88,12,0.30)' }
+export const ghostBtnStyle: React.CSSProperties = { padding: '9px 14px', borderRadius: 10, background: '#ffffff', color: '#ea580c', border: '1px solid #f3e3d3', cursor: 'pointer', fontFamily: 'DM Sans', fontSize: 12, fontWeight: 600 }
 
 export function Card({ title, children }: { title: string; children: React.ReactNode }) {
   return (

@@ -11,7 +11,7 @@ export function ScoreBadge({ score, reason }: { score: number; reason?: string }
   return (
     <div style={{ marginTop: 6, display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
       <span style={{ fontSize: 12, fontWeight: 800, padding: '2px 8px', borderRadius: 999, color: '#fff', background: band.bg }}>{score}% · {band.label}</span>
-      {reason ? <span style={{ fontSize: 12, color: '#64748b' }}>{reason}</span> : null}
+      {reason ? <span style={{ fontSize: 12, color: '#78716c' }}>{reason}</span> : null}
     </div>
   )
 }
@@ -30,7 +30,7 @@ export function EligibilityBadge({ aiEligible, aiEligReason, eligibility }: { ai
     )
   }
   if (eligibility && eligibility !== 'unknown') {
-    const bg = eligibility === 'us_only' ? '#dbeafe' : eligibility === 'restricted' ? '#fee2e2' : '#dcfce7'
+    const bg = eligibility === 'us_only' ? '#ffedd5' : eligibility === 'restricted' ? '#fee2e2' : '#dcfce7'
     const color = eligibility === 'us_only' ? '#1d4ed8' : eligibility === 'restricted' ? '#b91c1c' : '#15803d'
     const label = eligibility === 'us_only' ? '🇺🇸 US-based (remote OK)' : eligibility === 'restricted' ? '🚫 Country-restricted' : eligibility === 'latam' ? '🌎 LATAM OK' : '🌍 Worldwide'
     return <span style={{ fontSize: 11, fontWeight: 700, padding: '3px 9px', borderRadius: 999, background: bg, color }}>{label}</span>
