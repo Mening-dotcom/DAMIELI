@@ -54,7 +54,7 @@ export default function App() {
   }, [])
   // Saved / Applied tracking (per job, persisted locally)
   const [jobStatusMap, setJobStatusMap] = useState<Record<string, string>>({})
-  const [savedJobs, setSavedJobs] = useState<Record<string, { url: string; title: string; company: string; savedAt: string }>>(() => {
+  const [savedJobs, setSavedJobs] = useState<Record<string, { url: string; title: string; company: string; description?: string; savedAt: string }>>(() => {
     if (typeof window === 'undefined') return {}
     try { return JSON.parse(window.localStorage.getItem('damieli_saved_jobs') || '{}') } catch { return {} }
   })
@@ -77,7 +77,7 @@ export default function App() {
     // Guardar el JOB COMPLETO para que "Guardados" sobreviva la rotación del pool.
     const out = { ...savedJobs }
     if (!cleared && (status === 'saved' || status === 'applied')) {
-      out[key] = { url: job.url, title: job.title, company: job.company, savedAt: out[key]?.savedAt || new Date().toISOString() }
+      out[key] = { url: job.url, title: job.title, company: job.company, description: String(job.description || '').slice(0, 2500), savedAt: out[key]?.savedAt || new Date().toISOString() }
     } else if (cleared || status === 'hidden') {
       delete out[key]
     }
@@ -709,7 +709,8 @@ export default function App() {
   const generate = async () => {
     if (!currentUser) { alert('Please sign in first to generate a CV.'); setAuthModal('login'); return }
     if (!jobText.trim()) { alert('Paste the job description first.'); return }
-    if (!state.profile.name) { alert('Add your name to the profile first.'); setScreen('profile'); return }
+    if (!state.profile.name) { setGenStatus('Primero completá tu nombre en el Perfil (paso 1) — el CV se arma con tus datos reales.'); setScreen('profile'); return }
+    if (!jobText.trim()) { setGenStatus('Falta la descripción del puesto: pegala abajo, o tocá Fetch con el link.'); return }
     setGenerating(true); setCurrentCV(null); setGenStatus('Analyzing job requirements...')
     try {
       setGenStatus('Fine-tuning your CV for this role...')
@@ -822,7 +823,7 @@ export default function App() {
         )}
 
         {screen === 'history' && (
-          <HistoryTab history={state.history} stats={state.stats} profile={state.profile} serverHistory={serverHistory} isMobile={isMobile} effectiveTemplateId={effectiveTemplateId} onView={(h) => { setCurrentCV(h); setScreen('generate') }} onRefreshServer={() => fetchServerState()} savedJobs={savedJobs} jobStatusMap={jobStatusMap} onApplyOpen={(url) => { try { window.open(url, '_blank', 'noopener') } catch { /* ignore */ } }} onMark={(j, st) => markJob({ url: j.url, title: j.title, company: j.company, description: '', source: 'pool' } as JobListing, st)} onGenerateCV={(j) => openCreateCV({ url: j.url, title: j.title, company: j.company, description: '', source: 'pool' } as JobListing)} />
+          <HistoryTab history={state.history} stats={state.stats} profile={state.profile} serverHistory={serverHistory} isMobile={isMobile} effectiveTemplateId={effectiveTemplateId} onView={(h) => { setCurrentCV(h); setScreen('generate') }} onRefreshServer={() => fetchServerState()} savedJobs={savedJobs} jobStatusMap={jobStatusMap} onApplyOpen={(url) => { try { window.open(url, '_blank', 'noopener') } catch { /* ignore */ } }} onMark={(j, st) => markJob({ url: j.url, title: j.title, company: j.company, description: '', source: 'pool' } as JobListing, st)} onGenerateCV={(j) => openCreateCV({ url: j.url, title: j.title, company: j.company, description: j.description || '', source: 'pool' } as JobListing)} />
         )}
         </div>
       </main>

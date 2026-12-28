@@ -76,7 +76,7 @@ export function GenerateTab({ profile, jobUrl, setJobUrl, jobText, setJobText, j
               </div>
 
               <div style={{ marginTop: 20 }}>
-                <button onClick={generate} disabled={generating || !jobText.trim()} style={{ ...primaryBtnStyle, padding: '12px 28px', fontSize: 15, opacity: generating || !jobText.trim() ? 0.5 : 1 }}>
+                <button onClick={generate} disabled={generating} style={{ ...primaryBtnStyle, padding: '12px 28px', fontSize: 15, opacity: generating ? 0.5 : 1 }}>
                   {generating ? '⏳ Generating...' : '⚡ Generate tailored CV'}
                 </button>
               </div>

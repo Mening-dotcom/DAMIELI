@@ -4,7 +4,7 @@ import { AppState, UserProfile, GeneratedCV } from '@/lib/types'
 import { downloadPDF } from '@/lib/export'
 import { ghostBtnStyle, primaryBtnStyle } from './ui'
 
-type SavedRec = { url: string; title: string; company: string; savedAt: string }
+type SavedRec = { url: string; title: string; company: string; description?: string; savedAt: string }
 
 export function HistoryTab({ history, stats, profile, serverHistory, isMobile, effectiveTemplateId, onView, onRefreshServer, savedJobs, jobStatusMap, onApplyOpen, onMark, onGenerateCV }: {
   history: GeneratedCV[]

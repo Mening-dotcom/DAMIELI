@@ -17,7 +17,7 @@ export function AuthModal({ authModal, setAuthModal, authEmail, setAuthEmail, au
   if (!authModal) return null
   return (
         <Modal title={authModal === 'login' ? 'Sign in to DAMIELI' : 'Create your account'} onClose={() => setAuthModal(null)}
-          onSave={() => authRequest(authModal)}>
+          onSave={() => authRequest(authModal)} footer={false}>
           <div style={{ marginBottom: 18, color: 'var(--muted)', fontSize: 13 }}>
             {authModal === 'login'
               ? 'Enter your email and password to access your saved CV history.'

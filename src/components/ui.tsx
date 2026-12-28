@@ -51,7 +51,7 @@ export function AddBtn({ children, onClick }: { children: React.ReactNode; onCli
   )
 }
 
-export function Modal({ title, children, onClose, onSave }: { title: string; children: React.ReactNode; onClose: () => void; onSave: () => void }) {
+export function Modal({ title, children, onClose, onSave, footer = true }: { title: string; children: React.ReactNode; onClose: () => void; onSave: () => void; footer?: boolean }) {
   return (
     <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.75)', zIndex: 100, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
       <div style={{ background: 'var(--surface)', border: '1px solid var(--border2)', borderRadius: 16, padding: 24, width: '100%', maxWidth: 560, maxHeight: '80vh', overflowY: 'auto' }}>
@@ -60,10 +60,10 @@ export function Modal({ title, children, onClose, onSave }: { title: string; chi
           <button onClick={onClose} style={{ background: 'none', border: 'none', color: 'var(--muted)', cursor: 'pointer', fontSize: 20 }}>✕</button>
         </div>
         {children}
-        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 20 }}>
+        {footer && <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 20 }}>
           <button onClick={onClose} style={ghostBtnStyle}>Cancel</button>
           <button onClick={onSave} style={primaryBtnStyle}>Save</button>
-        </div>
+        </div>}
       </div>
     </div>
   )
