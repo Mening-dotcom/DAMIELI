@@ -11,7 +11,7 @@ export const FLOW_STEPS: { key: Screen; label: string }[] = [
   { key: 'profile', label: 'Perfil' },
   { key: 'jobs', label: 'Trabajos' },
   { key: 'generate', label: 'CV' },
-  { key: 'history', label: 'Historial' },
+  { key: 'history', label: 'Guardados' },
 ]
 
 export function FlowShell({ screen, onNav, currentUser, logout, setAuthModal, syncStatus, stats, onOpenSurvey }: {

@@ -4,7 +4,9 @@ import { AppState, UserProfile, GeneratedCV } from '@/lib/types'
 import { downloadPDF } from '@/lib/export'
 import { ghostBtnStyle, primaryBtnStyle } from './ui'
 
-export function HistoryTab({ history, stats, profile, serverHistory, isMobile, effectiveTemplateId, onView, onRefreshServer }: {
+type SavedRec = { url: string; title: string; company: string; savedAt: string }
+
+export function HistoryTab({ history, stats, profile, serverHistory, isMobile, effectiveTemplateId, onView, onRefreshServer, savedJobs, jobStatusMap, onApplyOpen, onMark, onGenerateCV }: {
   history: GeneratedCV[]
   stats: AppState['stats']
   profile: UserProfile
@@ -13,10 +15,36 @@ export function HistoryTab({ history, stats, profile, serverHistory, isMobile, e
   effectiveTemplateId: string
   onView: (cv: GeneratedCV) => void
   onRefreshServer: () => void
+  savedJobs: Record<string, SavedRec>
+  jobStatusMap: Record<string, string>
+  onApplyOpen: (url: string) => void
+  onMark: (j: SavedRec, st: 'saved' | 'applied') => void
+  onGenerateCV: (j: SavedRec) => void
 }) {
+  const saved = Object.values(savedJobs).sort((a, b) => b.savedAt.localeCompare(a.savedAt))
   const responsiveTwoColGrid = isMobile ? '1fr' : '1fr 1fr'
   return (
           <div className="fade-in">
+            <h1 style={{ fontFamily: 'Syne', fontSize: 24, fontWeight: 800, margin: '0 0 4px', color: '#7c2d12' }}>Guardados</h1>
+            <p style={{ color: '#8a6f5c', fontSize: 13, margin: '0 0 14px' }}>Lo que te gustó, listo para aplicar. Un toque abre el formulario, otro genera el CV.</p>
+            {!saved.length && <div style={{ padding: '18px', borderRadius: 14, border: '1px dashed #dcc9b6', color: '#8a6f5c', fontSize: 13, marginBottom: 20 }}>Nada guardado aún — en Trabajos, deslizá a la derecha o tocá ☆ Guardar.</div>}
+            <div style={{ display: 'grid', gap: 10, marginBottom: 26 }}>
+              {saved.map((j) => {
+                const applied = jobStatusMap[j.url] === 'applied'
+                return (
+                  <div key={j.url} className="card-in" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10, padding: '14px 16px', borderRadius: 14, border: '1px solid #f1e5d8', background: '#fff' }}>
+                    <div style={{ flex: '1 1 200px', minWidth: 0 }}>
+                      <div style={{ fontWeight: 700, fontSize: 14, color: '#3e2f25', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{j.title}</div>
+                      <div style={{ fontSize: 12, color: '#8a6f5c' }}>{j.company}{applied ? ' · ✓ aplicado' : ''}</div>
+                    </div>
+                    <button onClick={() => onApplyOpen(j.url)} style={{ padding: '9px 13px', borderRadius: 10, border: 'none', cursor: 'pointer', fontSize: 12, fontWeight: 800, color: '#fff', background: 'linear-gradient(90deg,#ea580c,#ff6b00)' }}>Abrir y aplicar ↗</button>
+                    <button onClick={() => onGenerateCV(j)} style={{ padding: '9px 13px', borderRadius: 10, border: '1px solid #fed7aa', background: '#fff7ed', color: '#c2410c', cursor: 'pointer', fontSize: 12, fontWeight: 700 }}>⚡ Generar CV</button>
+                    {!applied && <button onClick={() => onMark(j, 'applied')} style={{ padding: '9px 13px', borderRadius: 10, border: '1px solid #dcc9b6', background: '#fff', color: '#57534e', cursor: 'pointer', fontSize: 12, fontWeight: 600 }}>✓ Ya apliqué</button>}
+                    <button onClick={() => onMark(j, applied ? 'applied' : 'saved')} title="Quitar de guardados" style={{ padding: '9px 11px', borderRadius: 10, border: 'none', background: 'transparent', color: '#b49a85', cursor: 'pointer', fontSize: 14 }}>✕</button>
+                  </div>
+                )
+              })}
+            </div>
             <div style={{ marginBottom: 24 }}>
               <h1 style={{ fontSize: 26, fontWeight: 800, letterSpacing: -0.5, marginBottom: 4, color: '#7c2d12' }}>History</h1>
               <p style={{ color: '#7c2d12', fontSize: 13 }}>All your generated CVs — {stats.totalTimeSaved} minutes saved so far</p>

@@ -54,6 +54,10 @@ export default function App() {
   }, [])
   // Saved / Applied tracking (per job, persisted locally)
   const [jobStatusMap, setJobStatusMap] = useState<Record<string, string>>({})
+  const [savedJobs, setSavedJobs] = useState<Record<string, { url: string; title: string; company: string; savedAt: string }>>(() => {
+    if (typeof window === 'undefined') return {}
+    try { return JSON.parse(window.localStorage.getItem('damieli_saved_jobs') || '{}') } catch { return {} }
+  })
   const [jobView, setJobView] = useState<'all' | 'saved' | 'applied' | 'hidden'>('all')
   useEffect(() => {
     try {
@@ -65,9 +69,22 @@ export default function App() {
     const key = String(job.url || job.title || '')
     setJobStatusMap((prev) => {
       const next = { ...prev }
-      if (next[key] === status) delete next[key] // tap again to clear
+      const cleared = next[key] === status
+      if (cleared) delete next[key] // tap again to clear
       else next[key] = status
       try { window.localStorage.setItem('damieli_job_status', JSON.stringify(next)) } catch { /* ignore */ }
+      // Guardar el JOB COMPLETO (no solo el estado) para que "Guardados"
+      // sobreviva aunque el pool rote y la busqueda ya no lo traiga.
+      setSavedJobs((sv) => {
+        const out = { ...sv }
+        if (!cleared && (status === 'saved' || status === 'applied')) {
+          out[key] = { url: job.url, title: job.title, company: job.company, savedAt: out[key]?.savedAt || new Date().toISOString() }
+        } else if (cleared || status === 'hidden') {
+          delete out[key]
+        }
+        try { window.localStorage.setItem('damieli_saved_jobs', JSON.stringify(out)) } catch { /* ignore */ }
+        return out
+      })
       return next
     })
   }
@@ -809,7 +826,7 @@ export default function App() {
         )}
 
         {screen === 'history' && (
-          <HistoryTab history={state.history} stats={state.stats} profile={state.profile} serverHistory={serverHistory} isMobile={isMobile} effectiveTemplateId={effectiveTemplateId} onView={(h) => { setCurrentCV(h); setScreen('generate') }} onRefreshServer={() => fetchServerState()} />
+          <HistoryTab history={state.history} stats={state.stats} profile={state.profile} serverHistory={serverHistory} isMobile={isMobile} effectiveTemplateId={effectiveTemplateId} onView={(h) => { setCurrentCV(h); setScreen('generate') }} onRefreshServer={() => fetchServerState()} savedJobs={savedJobs} jobStatusMap={jobStatusMap} onApplyOpen={(url) => { try { window.open(url, '_blank', 'noopener') } catch { /* ignore */ } }} onMark={(j, st) => markJob({ url: j.url, title: j.title, company: j.company, description: '', source: 'pool' } as JobListing, st)} onGenerateCV={(j) => openCreateCV({ url: j.url, title: j.title, company: j.company, description: '', source: 'pool' } as JobListing)} />
         )}
         </div>
       </main>

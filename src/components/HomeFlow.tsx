@@ -18,7 +18,7 @@ export function HomeFlow({ strength, jobsLeft, savedCount, appliedCount, cvsGene
     { n: 1, key: 'profile' as Screen, title: 'Tu perfil', desc: 'La materia prima del CV y del match.', stat: `${strength}% completo`, done: strength >= 70, cta: strength >= 70 ? 'Revisar' : 'Completar' },
     { n: 2, key: 'jobs' as Screen, title: 'Tus trabajos', desc: 'Una carta a la vez: derecha abre y aplicás, izquierda descarta.', stat: jobsLeft > 0 ? `${jobsLeft} por decidir` : 'al día ✓', done: savedCount + appliedCount > 0, cta: 'Deslizar' },
     { n: 3, key: 'generate' as Screen, title: 'CV a medida', desc: 'Pegá el puesto y sale tu CV de una página, verídico.', stat: cvsGenerated > 0 ? `${cvsGenerated} generados` : 'aún ninguno', done: cvsGenerated > 0, cta: 'Generar' },
-    { n: 4, key: 'history' as Screen, title: 'Historial', desc: 'Tus CVs y a qué aplicaste.', stat: appliedCount > 0 ? `${appliedCount} aplicadas` : `${savedCount} guardados`, done: appliedCount > 0, cta: 'Ver' },
+    { n: 4, key: 'history' as Screen, title: 'Guardados', desc: 'Lo que te gustó, listo para aplicar con su CV.', stat: appliedCount > 0 ? `${appliedCount} aplicadas` : `${savedCount} guardados`, done: appliedCount > 0, cta: 'Ver' },
   ]
   const next = !hasSurvey ? null : steps.find((s) => !s.done) || steps[1]
 
