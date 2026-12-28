@@ -5,19 +5,19 @@
 @tailwind utilities;
 
 :root {
-  --bg: #f7f0e6;
-  --surface: #ffffff;
-  --surface2: #ffffff;
-  --surface3: #f7f0e6;
-  --card: #ffffff;
-  --border: #ffe3cc;
+  --bg: #140d08;
+  --surface: #211610;
+  --surface2: #2a1a10;
+  --surface3: #140d08;
+  --card: #211610;
+  --border: #3a2416;
   --border2: rgba(255, 255, 255, 0.22);
   /* dark text — used on the light content area (sidebar sets its own light text) */
-  --text: #3e2f25;
-  --muted: #8a6f5c;
+  --text: #f2e7da;
+  --muted: #b49a85;
   /* dark text — used on the light content area */
-  --ink: #3e2f25;
-  --ink-muted: #8a6f5c;
+  --ink: #f2e7da;
+  --ink-muted: #b49a85;
   --primary: #ea580c;
   --accent: #ea580c; /* blue */
   --accent2: #ff6b00; /* pink */
@@ -32,9 +32,9 @@
 body {
   background-color: var(--bg);
   background-image:
-    radial-gradient(900px 520px at 6% -10%, rgba(255, 107, 0, 0.13) 0%, transparent 60%),
-    radial-gradient(820px 480px at 100% 0%, rgba(255, 107, 0, 0.12) 0%, transparent 55%),
-    linear-gradient(180deg, #f7f0e6 0%, #f7f0e6 100%);
+    radial-gradient(1000px 540px at 50% -14%, rgba(255, 107, 0, 0.22) 0%, transparent 60%),
+    radial-gradient(700px 420px at 100% 10%, rgba(234, 88, 12, 0.10) 0%, transparent 55%),
+    linear-gradient(180deg, #1a0f08 0%, #140d08 100%);
   background-attachment: fixed;
   color: var(--ink);
   font-family: 'DM Sans', sans-serif;

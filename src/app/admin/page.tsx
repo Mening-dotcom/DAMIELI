@@ -43,7 +43,7 @@ export default function AdminPage() {
   return (
     <div style={{ minHeight: '100vh', padding: '0 0 48px' }}>
       {/* Brand header band — same gradient as the app sidebar */}
-      <div style={{ background: 'linear-gradient(165deg, #7c2d12 0%, #ea580c 50%, #c2410c 120%)', padding: '26px 44px 24px' }}>
+      <div style={{ background: 'linear-gradient(165deg, #ff9d4d 0%, #ea580c 50%, #c2410c 120%)', padding: '26px 44px 24px' }}>
         <div style={{ fontFamily: 'Syne', fontSize: 24, fontWeight: 900, color: '#ffffff', letterSpacing: -1 }}>DAMIELI <span style={{ fontWeight: 700, color: '#fed7aa' }}>· Owner dashboard</span></div>
         <div style={{ color: '#fed7aa', fontSize: 12, marginTop: 4 }}>Live data · only your account can see this page · generated {new Date(data.generatedAt).toLocaleString()}</div>
       </div>
@@ -59,7 +59,7 @@ export default function AdminPage() {
           ))}
         </div>
 
-        <h2 style={{ fontSize: 16, margin: '24px 0 10px', color: '#7c2d12' }}>Users ({data.users.length})</h2>
+        <h2 style={{ fontSize: 16, margin: '24px 0 10px', color: '#ff9d4d' }}>Users ({data.users.length})</h2>
         <div style={{ ...card, overflowX: 'auto' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead><tr>
@@ -86,21 +86,21 @@ export default function AdminPage() {
           </table>
         </div>
 
-        <h2 style={{ fontSize: 16, margin: '24px 0 10px', color: '#7c2d12' }}>Latest CV generations ({data.recentCVs.length})</h2>
+        <h2 style={{ fontSize: 16, margin: '24px 0 10px', color: '#ff9d4d' }}>Latest CV generations ({data.recentCVs.length})</h2>
         <div style={{ ...card, overflowX: 'auto' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead><tr><th style={th}>When</th><th style={th}>User</th><th style={th}>Role</th><th style={th}>Company</th><th style={{ ...th, textAlign: 'right' }}>ATS</th></tr></thead>
             <tbody>
               {data.recentCVs.length === 0 && <tr><td style={td} colSpan={5}>No CVs generated yet.</td></tr>}
               {data.recentCVs.map((h, i) => (
-                <tr key={i}><td style={td}>{h.when}</td><td style={td}>{h.user}</td><td style={td}>{h.role}</td><td style={td}>{h.company}</td><td style={{ ...num, color: h.atsScore >= 80 ? '#15803d' : '#b45309', fontWeight: 700 }}>{h.atsScore}%</td></tr>
+                <tr key={i}><td style={td}>{h.when}</td><td style={td}>{h.user}</td><td style={td}>{h.role}</td><td style={td}>{h.company}</td><td style={{ ...num, color: h.atsScore >= 80 ? '#4ade80' : '#fbbf24', fontWeight: 700 }}>{h.atsScore}%</td></tr>
               ))}
             </tbody>
           </table>
         </div>
 
-        <div style={{ marginTop: 26, background: '#fef2f2', border: '1px solid #fecaca', borderRadius: 16, padding: '18px 22px' }}>
-          <h2 style={{ color: '#b91c1c', margin: '0 0 8px', fontSize: 15 }}>🚨 If something looks wrong (attack / abuse checklist)</h2>
+        <div style={{ marginTop: 26, background: '#fef2f2', border: '1px solid #5b1f1f', borderRadius: 16, padding: '18px 22px' }}>
+          <h2 style={{ color: '#f87171', margin: '0 0 8px', fontSize: 15 }}>🚨 If something looks wrong (attack / abuse checklist)</h2>
           <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13, lineHeight: 1.7, color: '#7f1d1d' }}>
             <li><b>Signup spike or junk emails?</b> Delete the rows in Supabase → Table Editor → users (and their app_state / history rows).</li>
             <li><b>Kick everyone out instantly:</b> rotate AUTH_SECRET in Vercel → Settings → Environment Variables → redeploy. All sessions die; real users just log in again.</li>
