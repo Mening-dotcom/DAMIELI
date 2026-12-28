@@ -187,7 +187,7 @@ export function JobsTab({ jobsList, jobsLoading, jobsError, jobsSources, matchin
                     <div style={{ height: '100%', width: `${Math.round(((i + 1) / Math.max(1, deckJobs.length)) * 100)}%`, background: 'linear-gradient(90deg,#ea580c,#ff6b00)', borderRadius: 999, transition: 'width 0.25s ease' }} />
                   </div>
                   <div
-                    onPointerDown={(e) => { dragStart.current = e.clientX; try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId) } catch { /* ignore */ } }}
+                    onPointerDown={(e) => { const t = e.target as HTMLElement; if (t && t.closest('button, a, select, input, textarea')) return; /* los botones tienen prioridad: capturar aqui se tragaba sus clicks */ dragStart.current = e.clientX; try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId) } catch { /* ignore */ } }}
                     onPointerMove={(e) => { if (dragStart.current !== null) setDragX(e.clientX - dragStart.current) }}
                     onPointerUp={() => { const dx = dragX; dragStart.current = null; if (dx < -90 || dx > 90) { setFlyX(dx > 0 ? 1 : -1); window.setTimeout(() => { if (dx > 90) rightSwipe(); else markJob(job, 'hidden'); setFlyX(0); setDragX(0) }, 240) } else setDragX(0) }}
                     onPointerCancel={() => { dragStart.current = null; setDragX(0) }}
