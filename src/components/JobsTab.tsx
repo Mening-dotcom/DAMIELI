@@ -136,7 +136,28 @@ export function JobsTab({ jobsList, jobsLoading, jobsError, jobsSources, matchin
                 Smart match running — batch {matchProgress}. Scores appear on each job as they finish; the list re-sorts by best fit when done.
               </div>
             )}
-            {deck && jobView === 'all' && !jobsLoading ? (() => {
+            {deck && jobView === 'all' ? (() => {
+              if (jobsLoading) return (
+                <div className="card-in" style={{ maxWidth: 680, margin: '0 auto', border: '1px solid #f1e5d8', borderRadius: 16, padding: '44px 22px', background: '#fff', textAlign: 'center' }}>
+                  <span style={{ width: 26, height: 26, border: '3px solid #ffd9b8', borderTopColor: '#ea580c', borderRadius: '50%', animation: 'spin 0.7s linear infinite', display: 'inline-block' }} />
+                  <div style={{ marginTop: 14, fontWeight: 700, color: '#7c2d12', fontSize: 15 }}>Buscando tus trabajos…</div>
+                  <div style={{ marginTop: 4, fontSize: 13, color: '#8a6f5c' }}>~20 segundos la primera vez. Revisamos 240 empresas.</div>
+                </div>
+              )
+              if (jobsError) return (
+                <div className="card-in" style={{ maxWidth: 680, margin: '0 auto', border: '1px solid #fecaca', borderRadius: 16, padding: '30px 22px', background: '#fff', textAlign: 'center' }}>
+                  <div style={{ fontWeight: 700, color: '#b91c1c', fontSize: 15 }}>No se pudo cargar</div>
+                  <div style={{ margin: '6px 0 14px', fontSize: 13, color: '#8a6f5c' }}>{jobsError}</div>
+                  <button onClick={() => loadJobs()} style={primaryBtnStyle}>↻ Reintentar</button>
+                </div>
+              )
+              if (!jobsList.length) return (
+                <div className="card-in" style={{ maxWidth: 680, margin: '0 auto', border: '1px solid #f1e5d8', borderRadius: 16, padding: '30px 22px', background: '#fff', textAlign: 'center' }}>
+                  <div style={{ fontWeight: 700, color: '#7c2d12', fontSize: 15 }}>Aún no hay trabajos cargados</div>
+                  <button onClick={() => loadJobs()} style={{ ...primaryBtnStyle, marginTop: 12 }}>Buscar trabajos</button>
+                </div>
+              )
+              return (() => {
               const deckJobs = viewed.filter((j) => !statusOf(j)) // solo sin decidir
               const i = Math.min(deckIdx, Math.max(0, deckJobs.length - 1))
               const job = deckJobs[i]
@@ -205,6 +226,7 @@ export function JobsTab({ jobsList, jobsLoading, jobsError, jobsSources, matchin
                   </div>
                 </div>
               )
+              })()
             })() : (<>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               {pageJobs.map((job, i) => {

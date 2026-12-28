@@ -43,7 +43,7 @@ export default function App() {
   const [jobsSources, setJobsSources] = useState(0)
   // Remote-friendly starter roles — replaced automatically from the user's
   // profile the first time they open the Jobs tab (see auto-pick effect).
-  const [surveySkip, setSurveySkip] = useState(false)
+  const [surveySkip, setSurveySkip] = useState(() => { try { return window.localStorage.getItem('damieli_survey_skip') === '1' } catch { return false } })
   const [surveyOpen, setSurveyOpen] = useState(false)
   const [searchPrefs, setSearchPrefs] = useState({ modality: 'remote', seniority: 'Junior', minSalary: 0, zone: '', keywords: 'customer service, customer support, virtual assistant, data entry, QA tester, IT support', onlyApplyable: true })
   useEffect(() => {
@@ -817,7 +817,7 @@ export default function App() {
       {/* ── MODALS ── */}
       {(surveyOpen || (currentUser && !state.profile.jobSurvey && !surveySkip)) && (
         <SurveyModal
-          onSkip={() => { setSurveySkip(true); setSurveyOpen(false) }}
+          onSkip={() => { setSurveySkip(true); setSurveyOpen(false); try { window.localStorage.setItem('damieli_survey_skip', '1') } catch { /* ignore */ } if (!jobsList.length && !jobsLoading) loadJobs() }}
           onSave={(s) => {
             updateProfile({ jobSurvey: s })
             const prefs = { ...searchPrefs, keywords: s.roles.join(', '), modality: s.modality === 'any' ? '' : s.modality, seniority: s.seniority, minSalary: s.minSalaryUSD || 0 }
