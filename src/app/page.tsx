@@ -66,27 +66,23 @@ export default function App() {
     } catch { /* ignore */ }
   }, [])
   function markJob(job: JobListing, status: 'saved' | 'applied' | 'hidden') {
+    // SIN updaters anidados: React 18 descarta setState impuros silenciosamente.
     const key = String(job.url || job.title || '')
-    setJobStatusMap((prev) => {
-      const next = { ...prev }
-      const cleared = next[key] === status
-      if (cleared) delete next[key] // tap again to clear
-      else next[key] = status
-      try { window.localStorage.setItem('damieli_job_status', JSON.stringify(next)) } catch { /* ignore */ }
-      // Guardar el JOB COMPLETO (no solo el estado) para que "Guardados"
-      // sobreviva aunque el pool rote y la busqueda ya no lo traiga.
-      setSavedJobs((sv) => {
-        const out = { ...sv }
-        if (!cleared && (status === 'saved' || status === 'applied')) {
-          out[key] = { url: job.url, title: job.title, company: job.company, savedAt: out[key]?.savedAt || new Date().toISOString() }
-        } else if (cleared || status === 'hidden') {
-          delete out[key]
-        }
-        try { window.localStorage.setItem('damieli_saved_jobs', JSON.stringify(out)) } catch { /* ignore */ }
-        return out
-      })
-      return next
-    })
+    const cleared = jobStatusMap[key] === status
+    const next = { ...jobStatusMap }
+    if (cleared) delete next[key] // tap de nuevo = quitar
+    else next[key] = status
+    setJobStatusMap(next)
+    try { window.localStorage.setItem('damieli_job_status', JSON.stringify(next)) } catch { /* ignore */ }
+    // Guardar el JOB COMPLETO para que "Guardados" sobreviva la rotación del pool.
+    const out = { ...savedJobs }
+    if (!cleared && (status === 'saved' || status === 'applied')) {
+      out[key] = { url: job.url, title: job.title, company: job.company, savedAt: out[key]?.savedAt || new Date().toISOString() }
+    } else if (cleared || status === 'hidden') {
+      delete out[key]
+    }
+    setSavedJobs(out)
+    try { window.localStorage.setItem('damieli_saved_jobs', JSON.stringify(out)) } catch { /* ignore */ }
   }
   // Export the Saved jobs as a jobs.json for the local Apply Assistant.
   function exportApplyList() {
