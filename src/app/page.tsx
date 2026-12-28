@@ -771,6 +771,7 @@ export default function App() {
 
       {/* Main — mismo diseño centrado en móvil y desktop */}
       <main style={{ margin: '0 auto', padding: isMobile ? '18px 14px 40px' : '26px 24px 48px', maxWidth: 900, width: '100%', overflowX: 'hidden' }}>
+        <div key={screen} className="screen-in">
 
         {/* ── HOME ── */}
         {screen === 'home' && (
@@ -810,6 +811,7 @@ export default function App() {
         {screen === 'history' && (
           <HistoryTab history={state.history} stats={state.stats} profile={state.profile} serverHistory={serverHistory} isMobile={isMobile} effectiveTemplateId={effectiveTemplateId} onView={(h) => { setCurrentCV(h); setScreen('generate') }} onRefreshServer={() => fetchServerState()} />
         )}
+        </div>
       </main>
 
       {/* ── MODALS ── */}

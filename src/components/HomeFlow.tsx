@@ -35,8 +35,8 @@ export function HomeFlow({ strength, jobsLeft, savedCount, appliedCount, cvsGene
       )}
 
       <div style={{ display: 'grid', gap: 12 }}>
-        {steps.map((s) => (
-          <button key={s.key} onClick={() => setScreen(s.key)} style={{ display: 'flex', alignItems: 'center', gap: 14, textAlign: 'left', padding: '16px 18px', borderRadius: 14, border: '1px solid ' + (next && next.key === s.key ? '#ea580c' : '#eaddcc'), background: '#ffffff', cursor: 'pointer', boxShadow: next && next.key === s.key ? '0 8px 26px rgba(234,88,12,0.14)' : 'none' }}>
+        {steps.map((s, i) => (
+          <button key={s.key} className="card-in" onClick={() => setScreen(s.key)} style={{ animationDelay: `${i * 70}ms`, display: 'flex', alignItems: 'center', gap: 14, textAlign: 'left', padding: '16px 18px', borderRadius: 14, border: '1px solid ' + (next && next.key === s.key ? '#ea580c' : '#eaddcc'), background: '#ffffff', cursor: 'pointer', boxShadow: next && next.key === s.key ? '0 8px 26px rgba(234,88,12,0.14)' : 'none' }}>
             <span style={{ width: 34, height: 34, borderRadius: 999, flexShrink: 0, display: 'grid', placeItems: 'center', fontWeight: 800, fontFamily: 'Syne', background: s.done ? '#dcfce7' : '#fff7ed', color: s.done ? '#15803d' : '#ea580c' }}>{s.done ? '✓' : s.n}</span>
             <span style={{ flex: 1 }}>
               <span style={{ display: 'block', fontWeight: 800, fontSize: 15, color: '#3e2f25' }}>{s.title} <span style={{ fontWeight: 600, fontSize: 12, color: '#8a6f5c' }}>· {s.stat}</span></span>

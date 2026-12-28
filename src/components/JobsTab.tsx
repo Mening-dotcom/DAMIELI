@@ -61,6 +61,7 @@ export function JobsTab({ jobsList, jobsLoading, jobsError, jobsSources, matchin
           const [deck, setDeck] = React.useState<boolean>(() => { try { return window.localStorage.getItem('damieli_deck_mode') !== 'off' } catch { return true } })
           const [deckIdx, setDeckIdx] = React.useState(0)
           const [dragX, setDragX] = React.useState(0)
+          const [flyX, setFlyX] = React.useState(0) // 1/-1 mientras la carta vuela fuera
           const [lastOpened, setLastOpened] = React.useState<{ title: string; url: string } | null>(null)
           const dragStart = React.useRef<number | null>(null)
           const pagerBtn = (active: boolean): React.CSSProperties => ({ minWidth: 34, padding: '7px 10px', borderRadius: 8, border: '1px solid ' + (active ? '#ea580c' : '#dcc9b6'), background: active ? '#ea580c' : '#ffffff', color: active ? '#ffffff' : '#3e2f25', fontSize: 12, fontWeight: 600, cursor: 'pointer' })
@@ -167,9 +168,9 @@ export function JobsTab({ jobsList, jobsLoading, jobsError, jobsSources, matchin
                   <div
                     onPointerDown={(e) => { dragStart.current = e.clientX; try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId) } catch { /* ignore */ } }}
                     onPointerMove={(e) => { if (dragStart.current !== null) setDragX(e.clientX - dragStart.current) }}
-                    onPointerUp={() => { const dx = dragX; dragStart.current = null; setDragX(0); if (dx < -90) markJob(job, 'hidden'); else if (dx > 90) rightSwipe() }}
+                    onPointerUp={() => { const dx = dragX; dragStart.current = null; if (dx < -90 || dx > 90) { setFlyX(dx > 0 ? 1 : -1); window.setTimeout(() => { if (dx > 90) rightSwipe(); else markJob(job, 'hidden'); setFlyX(0); setDragX(0) }, 240) } else setDragX(0) }}
                     onPointerCancel={() => { dragStart.current = null; setDragX(0) }}
-                    style={{ position: 'relative', touchAction: 'pan-y', userSelect: 'none', cursor: 'grab', transform: `translateX(${dragX}px) rotate(${dragX / 22}deg)`, transition: dragStart.current !== null ? 'none' : 'transform 0.25s ease', border: '1px solid rgba(0,0,0,0.08)', borderRadius: 16, padding: 22, background: '#ffffff', boxShadow: '0 10px 34px rgba(62,47,37,0.10)' }}>
+                    key={job.url} className="card-in" style={{ position: 'relative', touchAction: 'pan-y', userSelect: 'none', cursor: 'grab', transform: flyX ? `translateX(${flyX * 130}%) rotate(${flyX * 18}deg)` : `translateX(${dragX}px) rotate(${dragX / 22}deg)`, opacity: flyX ? 0 : 1, transition: dragStart.current !== null ? 'none' : 'transform 0.26s cubic-bezier(.22,1,.36,1), opacity 0.24s ease', border: '1px solid rgba(0,0,0,0.08)', borderRadius: 16, padding: 22, background: '#ffffff', boxShadow: '0 10px 34px rgba(62,47,37,0.10)' }}>
                     {dragX < -20 && <div style={{ position: 'absolute', top: 16, right: 18, fontFamily: 'Syne', fontSize: 26, fontWeight: 800, color: '#b91c1c', border: '3px solid #b91c1c', borderRadius: 10, padding: '2px 12px', transform: 'rotate(10deg)', opacity: Math.min(1, -dragX / 110), pointerEvents: 'none' }}>✗ NO</div>}
                     {dragX > 20 && <div style={{ position: 'absolute', top: 16, left: 18, fontFamily: 'Syne', fontSize: 26, fontWeight: 800, color: '#15803d', border: '3px solid #15803d', borderRadius: 10, padding: '2px 12px', transform: 'rotate(-10deg)', opacity: Math.min(1, dragX / 110), pointerEvents: 'none' }}>→ APLICAR</div>}
                     <div style={{ fontWeight: 800, fontSize: 19, color: '#3e2f25', fontFamily: 'Syne' }}>{job.title}</div>

@@ -74,3 +74,12 @@ input, textarea, select { font-family: 'DM Sans', sans-serif; }
   .no-print { display: none !important; }
   .cv-paper { box-shadow: none !important; margin: 0 !important; padding: 0 !important; }
 }
+
+
+/* ── Motion (anti-robotico): easings suaves en toda la app ── */
+button, a { transition: transform .16s cubic-bezier(.22,1,.36,1), box-shadow .22s ease, background-color .22s ease, color .22s ease, border-color .22s ease, opacity .2s ease; }
+button:active { transform: scale(.97); }
+@keyframes cardIn { from { opacity: 0; transform: translateY(14px) scale(.985); } to { opacity: 1; transform: none; } }
+.card-in { animation: cardIn .34s cubic-bezier(.22,1,.36,1) both; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.screen-in { animation: fadeUp .28s cubic-bezier(.22,1,.36,1); }
